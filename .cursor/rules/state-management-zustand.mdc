@@ -1,0 +1,60 @@
+---
+description: Enforce using Zustand for client-side state management in front-booking-platform React components
+globs: front-booking-platform/**/*.tsx
+alwaysApply: false
+---
+
+# State Management with Zustand
+
+- **Use Zustand** for all new client-side state management instead of Redux, MobX, Recoil, Context-only global state, or ad-hoc singletons.
+- When refactoring existing components (for example `front-booking-platform/components/ui/image-upload-field.tsx`), prefer moving shared or cross-step state into a dedicated Zustand store instead of lifting state through many levels of props.
+- Keep form-local, ephemeral state in React component state when it does not need to be shared, but use Zustand for:
+  - State shared across multiple components, steps, or pages (for example, multi-step wizards).
+  - State that outgrows simple prop-drilling (3+ levels deep).
+  - UI state that should persist across navigations within the app.
+
+## Basic Store Pattern
+
+Use this pattern for new Zustand stores:
+
+```ts
+import { create } from "zustand";
+
+type State = {
+  // مثال: تعداد سالن‌ها
+  count: number;
+};
+
+type Actions = {
+  increment: (qty?: number) => void;
+  decrement: (qty?: number) => void;
+};
+
+export const useExampleStore = create<State & Actions>((set) => ({
+  count: 0,
+  increment: (qty = 1) =>
+    set((state) => ({ count: state.count + qty })),
+  decrement: (qty = 1) =>
+    set((state) => ({ count: state.count - qty })),
+}));
+```
+
+## Component Usage Pattern
+
+Always subscribe to the **smallest necessary slice** of state and actions:
+
+```ts
+import { useExampleStore } from "@/stores/example-store";
+
+const count = useExampleStore((state) => state.count);
+const increment = useExampleStore((state) => state.increment);
+```
+
+- Avoid subscribing to the entire store object (`useExampleStore()` with no selector) in UI components.
+- Extract reusable logic that touches the store into small custom hooks when it improves readability.
+
+## Integration Notes
+
+- For multi-step flows (like the salon wizard), synchronize React Hook Form and component-level state with a central Zustand store when the data must be reused across steps or in summary views.
+- Do **not** introduce new global state solutions (e.g. Redux, MobX, Recoil) in this project. If you need functionality they typically provide, implement it using Zustand patterns instead.
+

@@ -1,0 +1,30 @@
+---
+description: Use Zustand for component state and TanStack Query for API calls in the front booking platform.
+globs: front-booking-platform/**/*.ts, front-booking-platform/**/*.tsx
+alwaysApply: false
+---
+
+# Front Booking Platform: State & API
+
+- **State**: Use Zustand stores for component/UI state (steps, loading, errors, form values, modals). Keep auth token in a store (e.g. `useAuthStore`) and sync from localStorage once on load.
+- **API**: Use TanStack Query for all server data:
+  - **GET**: `useQuery` with a stable `queryKey` and `queryFn`; no raw `fetch` + `useEffect` for loading/error/data.
+  - **POST/PATCH/DELETE**: `useMutation`; invalidate or update related queries in `onSuccess`.
+- **Base URL**: Define `NEXT_PUBLIC_API_BASE_URL` (or env) in one place (e.g. `lib/api.ts`) and reuse in query functions.
+
+```typescript
+// ✅ Query for server data
+const { data, isLoading, error } = useMe(); // useQuery under the hood
+
+// ✅ Mutation for writes
+const requestOtp = useRequestOtp(); // useMutation; invalidate on success
+
+// ✅ Zustand for UI state
+const step = useAuthUiStore((s) => s.step);
+```
+
+```typescript
+// ❌ Avoid: raw fetch + useState for server data
+const [user, setUser] = useState(null);
+useEffect(() => { fetch(...).then(setUser); }, []);
+```

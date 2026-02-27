@@ -1,0 +1,47 @@
+---
+description: UI/UX conventions for the front booking platform (landing, OTP login/sign-up, dashboard) using shadcn/ui patterns and secure JWT/OTP flows.
+globs: "**/*.{tsx,jsx}"
+alwaysApply: false
+---
+
+# Front Booking Platform UI/UX Rule
+
+This rule applies when editing React front-end components (e.g. in `front-booking-platform`) that implement:
+
+- Home/landing
+- Login / sign-up with OTP
+- Authenticated dashboards and booking views
+
+## Landing Page
+
+- Clearly explain value for salon owners and customers.
+- Use a hero section with one primary CTA (e.g. “Start booking”).
+- Include social proof or feature highlights to build trust.
+
+## Auth (OTP Login / Sign-Up)
+
+- Use a two-step flow:
+  - Step 1: enter mobile, call `/api/v1/auth/request-otp`.
+  - Step 2: enter OTP, call `/api/v1/auth/verify-otp`.
+- Show rate-limit and invalid-OTP errors inline, not in generic alerts.
+- Mask the mobile number when displaying it (e.g. `+09***6931`).
+- After successful verification, persist auth state and redirect to dashboard.
+
+## Dashboard & Protected Views
+
+- Protect owner dashboards and salon management pages behind auth:
+  - If token is missing or expired, redirect to login and show a short message.
+- Present bookings, salons, and services with:
+  - Clear status badges (`PENDING`, `CONFIRMED`, `CANCELED`, etc.).
+  - Loading skeletons while fetching.
+  - Strong empty states and obvious CTAs (e.g. “Create your first salon”).
+
+## Security & Middleware Behavior
+
+- Treat backend JWT as a first-class security boundary:
+  - Do not silently ignore `401`/`403`; surface them in the UI and redirect as needed.
+- Implement route guards or middleware so:
+  - Public: home/landing, OTP screens.
+  - Private: dashboard, salon management, working hours, bookings.
+- Always clear client auth state on logout and navigate back to a safe public page.
+
