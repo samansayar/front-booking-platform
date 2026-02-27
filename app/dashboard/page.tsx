@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useMeQuery } from "@/lib/queries/me";
 import { useMySalonsQuery } from "@/lib/queries/salons";
 import { useStatsStore } from "@/lib/store/stats-store";
+import { useSalonBookingsQuery } from "@/lib/queries/bookings";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -41,6 +43,29 @@ export default function DashboardPage() {
   } = useMySalonsQuery();
   const hasSalon = stats.activeSalons > 0 || (!!salons && salons.length > 0);
   const primarySalon = salons && salons.length > 0 ? salons[0] : null;
+  const setStats = useStatsStore((s) => s.setStats);
+
+  const { data: bookings } = useSalonBookingsQuery(primarySalon?.id);
+
+  useEffect(() => {
+    if (!bookings || !salons) return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayBookings = bookings.filter(
+      (b) =>
+        b.date.slice(0, 10) === todayStr &&
+        (b.status === "PENDING" || b.status === "CONFIRMED")
+    ).length;
+    const upcomingBookings = bookings.filter(
+      (b) =>
+        new Date(b.date) >= new Date(todayStr) &&
+        (b.status === "PENDING" || b.status === "CONFIRMED")
+    ).length;
+    setStats({
+      todayBookings,
+      upcomingBookings,
+      activeSalons: salons.filter((s) => s.isActive !== false).length,
+    });
+  }, [bookings, salons, setStats]);
 
   return (
     <div className="p-6">

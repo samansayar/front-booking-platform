@@ -11,6 +11,7 @@ import {
   Scissors,
   Instagram,
   MessageCircle,
+  CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -27,6 +28,9 @@ import {
   useSalonServicesQuery,
 } from "@/lib/queries/salons";
 import type { Salon, SalonReview, SalonService } from "@/lib/queries/salons";
+import { BookingSheet } from "@/components/booking/booking-sheet";
+import { ReviewForm } from "@/components/booking/review-form";
+import { useBookingStore } from "@/lib/store/booking-store";
 
 function StatItem({
   value,
@@ -67,7 +71,16 @@ function StarRating({ value }: { value: number }) {
   );
 }
 
-function ServicesGrid({ services }: { services: SalonService[] }) {
+function ServicesGrid({
+  services,
+  salonId,
+  salonName,
+}: {
+  services: SalonService[];
+  salonId: string;
+  salonName: string;
+}) {
+  const openSheet = useBookingStore((s) => s.openSheet);
   const active = services.filter((s) => s.isActive !== false);
   if (active.length === 0) {
     return (
@@ -87,8 +100,18 @@ function ServicesGrid({ services }: { services: SalonService[] }) {
       {active.map((s) => (
         <Card
           key={s.id}
-          className="overflow-hidden transition-colors hover:bg-muted/50"
+          className="cursor-pointer overflow-hidden transition-colors hover:bg-muted/50"
           dir="rtl"
+          onClick={() =>
+            openSheet({
+              salonId,
+              salonName,
+              serviceId: s.id,
+              serviceName: s.name,
+              serviceDuration: s.durationMinutes ?? 0,
+              servicePrice: s.price ?? 0,
+            })
+          }
         >
           <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
             <p className="font-medium text-foreground">{s.name}</p>
@@ -106,6 +129,12 @@ function ServicesGrid({ services }: { services: SalonService[] }) {
               )}
             </div>
           </CardHeader>
+          <CardContent className="pt-0">
+            <Button variant="outline" size="sm" className="w-full gap-1 text-xs">
+              <CalendarDays className="size-3.5" />
+              رزرو نوبت
+            </Button>
+          </CardContent>
         </Card>
       ))}
     </div>
@@ -380,8 +409,18 @@ export default function SalonProfilePage() {
                     <StatItem value={reviewsCount} label="نظرات" icon={MessageCircle} />
                     <StatItem value={avgRating} label="امتیاز" icon={Star} />
                   </div>
-                  <Button asChild size="lg" className="w-full sm:w-auto">
-                    <Link href="/auth">رزرو نوبت</Link>
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      setActiveTab("services");
+                      document
+                        .getElementById("salon-tabs")
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <CalendarDays className="ml-1 size-4" />
+                    رزرو نوبت
                   </Button>
                 </div>
               </div>
@@ -401,7 +440,7 @@ export default function SalonProfilePage() {
             <Separator className="my-6" />
 
             {/* Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <Tabs id="salon-tabs" value={activeTab} onValueChange={setActiveTab}>
               <TabsList
                 variant="line"
                 className="w-full justify-start gap-0 border-b bg-transparent p-0"
@@ -443,7 +482,11 @@ export default function SalonProfilePage() {
                       </EmptyHeader>
                     </Empty>
                   ) : (
-                    <ServicesGrid services={services ?? []} />
+                    <ServicesGrid
+                      services={services ?? []}
+                      salonId={salon.id}
+                      salonName={salon.name}
+                    />
                   )}
                 </TabsContent>
                 <TabsContent value="reviews" className="mt-0">
@@ -463,7 +506,10 @@ export default function SalonProfilePage() {
                       </EmptyHeader>
                     </Empty>
                   ) : (
-                    <ReviewsList reviews={reviews ?? []} />
+                    <>
+                      <ReviewForm salonId={salon.id} />
+                      <ReviewsList reviews={reviews ?? []} />
+                    </>
                   )}
                 </TabsContent>
                 <TabsContent value="about" className="mt-0">
@@ -474,6 +520,7 @@ export default function SalonProfilePage() {
           </>
         )}
       </main>
+      <BookingSheet />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store/auth-store";
 
@@ -133,6 +133,47 @@ export function useSalonReviewsQuery(id: string | undefined) {
     queryFn: () => fetchSalonReviews(id!),
     enabled: !!id,
     staleTime: 60 * 1000,
+  });
+}
+
+// --- Create Review (auth required) ---
+
+export type CreateReviewPayload = {
+  rate: number;
+  comment?: string;
+};
+
+async function createReview(
+  token: string,
+  salonId: string,
+  payload: CreateReviewPayload
+): Promise<SalonReview> {
+  const res = await fetchApi(`/api/v1/salons/${salonId}/reviews`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    token,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.message ?? "CREATE_REVIEW_FAILED");
+    (err as unknown as Record<string, unknown>).status = res.status;
+    throw err;
+  }
+  return (await res.json()) as SalonReview;
+}
+
+export function useCreateReviewMutation(salonId: string | undefined) {
+  const token = useAuthStore((s) => s.token);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: CreateReviewPayload) =>
+      createReview(token!, salonId!, payload),
+    onSuccess: () => {
+      if (salonId) {
+        queryClient.invalidateQueries({ queryKey: ["salon-reviews", salonId] });
+      }
+    },
   });
 }
 
