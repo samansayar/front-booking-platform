@@ -109,6 +109,7 @@ async function fetchBookings(
   params: { salonId?: string; status?: string }
 ): Promise<Booking[]> {
   const qs = new URLSearchParams();
+  console.log(params);
   if (params.salonId) qs.set("salonId", params.salonId);
   if (params.status) qs.set("status", params.status);
   const res = await fetchApi(`/api/v1/bookings?${qs.toString()}`, { token });
@@ -128,7 +129,7 @@ export function useSalonBookingsQuery(
     queryFn: () =>
       fetchBookings(token!, {
         salonId,
-        status: statusFilter || undefined,
+        status: statusFilter === 'ALL' ? undefined : statusFilter,
       }),
     enabled: !!token && !!salonId,
     staleTime: 30 * 1000,
