@@ -32,12 +32,8 @@ import {
 const navItems = [
   { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
   { href: "/dashboard/salons", label: "سالن‌های من", icon: Building2 },
-  { href: "/dashboard/salons/new", label: "ایجاد سالن", icon: PlusCircle },
-  { href: "/dashboard/services", label: "خدمات من", icon: Scissors },
-  { href: "/dashboard/services/new", label: "ایجاد خدمات", icon: PlusCircle },
   { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
-  { href: "/dashboard/working-hours", label: "ساعات کاری", icon: Clock },
-  { href: "/dashboard/break-times", label: "زمان استراحت", icon: Coffee },
+  { href: "/dashboard/working-hours", label: "تنظیم زمان کار و استراحت", icon: Clock },
   { href: "/dashboard/reviews", label: "نظرات", icon: Star },
   { href: "/dashboard/subscriptions", label: "اشتراک", icon: CreditCard },
   { href: "/dashboard/profile", label: "پروفایل من", icon: User },

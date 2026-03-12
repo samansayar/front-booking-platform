@@ -2,9 +2,16 @@
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useMemo } from "react";
 
 type SlotPickerProps = {
   slots: string[] | undefined;
@@ -21,9 +28,15 @@ export function SlotPicker({
   selectedSlot,
   onSelect,
 }: SlotPickerProps) {
+
+  const uniqueSlots = useMemo(() => {
+    if (!slots) return [];
+    return [...new Set(slots)];
+  }, [slots]);
+
   if (isLoading) {
     return (
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} className="h-10 rounded-lg" />
         ))}
@@ -44,7 +57,7 @@ export function SlotPicker({
     );
   }
 
-  if (!slots || slots.length === 0) {
+  if (uniqueSlots.length === 0) {
     return (
       <Empty className="border border-dashed py-8">
         <EmptyHeader>
@@ -62,9 +75,9 @@ export function SlotPicker({
 
   return (
     <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-      {slots.map((slot) => (
+      {uniqueSlots.map((slot, index) => (
         <Button
-          key={slot}
+          key={`${slot}-${index}`}
           variant={selectedSlot === slot ? "default" : "outline"}
           size="sm"
           className={cn(

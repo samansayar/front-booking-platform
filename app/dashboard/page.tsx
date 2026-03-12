@@ -1,353 +1,301 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMeQuery } from "@/lib/queries/me";
 import { useMySalonsQuery } from "@/lib/queries/salons";
 import { useStatsStore } from "@/lib/store/stats-store";
 import { useSalonBookingsQuery } from "@/lib/queries/bookings";
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbPage,
+    BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants, Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
-  Building2,
-  PlusCircle,
-  Scissors,
-  Calendar,
-  Clock,
-  Coffee,
-  Star,
-  CreditCard,
-  User,
+    Building2,
+    PlusCircle,
+    Scissors,
+    Calendar,
+    Clock,
+    Coffee,
+    Star,
+    CreditCard,
+    User,
+    Sparkles,
+    Wallet,
+    TrendingUp,
+    ArrowLeft,
+    CheckCircle2,
 } from "lucide-react";
 
+// --- Mock Data (تا زمانی که بک‌اند آماده شود) ---
+const mockRevenue = "۱۲,۵۰۰,۰۰۰";
+
+
 export default function DashboardPage() {
-  const { data: user, isLoading, isError, error } = useMeQuery();
-  const stats = useStatsStore((s) => s.stats);
-  const {
-    data: salons,
-    isLoading: salonsLoading,
-    isError: _salonsError,
-  } = useMySalonsQuery();
-  const hasSalon = stats.activeSalons > 0 || (!!salons && salons.length > 0);
-  const primarySalon = salons && salons.length > 0 ? salons[0] : null;
-  const setStats = useStatsStore((s) => s.setStats);
+    const { data: user, isLoading, isError, error } = useMeQuery();
+    const stats = useStatsStore((s) => s.stats);
+    const { data: salons, isLoading: salonsLoading } = useMySalonsQuery();
 
-  const { data: bookings } = useSalonBookingsQuery(primarySalon?.id);
+    const hasSalon = stats.activeSalons > 0 || (!!salons && salons.length > 0);
+    const primarySalon = salons && salons.length > 0 ? salons[0] : null;
+    const setStats = useStatsStore((s) => s.setStats);
 
-  useEffect(() => {
-    if (!bookings || !salons) return;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const todayBookings = bookings.filter(
-      (b) =>
-        b.date.slice(0, 10) === todayStr &&
-        (b.status === "PENDING" || b.status === "CONFIRMED")
-    ).length;
-    const upcomingBookings = bookings.filter(
-      (b) =>
-        new Date(b.date) >= new Date(todayStr) &&
-        (b.status === "PENDING" || b.status === "CONFIRMED")
-    ).length;
-    setStats({
-      todayBookings,
-      upcomingBookings,
-      activeSalons: salons.filter((s) => s.isActive !== false).length,
-    });
-  }, [bookings, salons, setStats]);
+    const { data: bookings, isLoading: isLoadingBookings } = useSalonBookingsQuery(primarySalon?.id);
+    console.log(bookings)
+    // const mockNextAppointments = bookings?.filter((data, i) => {
+    //     return { id: i, customer: data.customerName, service: data.service?.name, time: data.service?.durationMinutes, staff: data.customerMobile, status: data.status }
+    // });
+    // AI Simulator State
+    const [aiInput, setAiInput] = useState("");
+    const [isProcessingAi, setIsProcessingAi] = useState(false);
+    const [aiSuccessMessage, setAiSuccessMessage] = useState("");
 
-  return (
-    <div className="p-6">
-      <Breadcrumb className="mb-6">
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/dashboard">داشبورد</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>خلاصه</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+    useEffect(() => {
+        if (!bookings || !salons) return;
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayBookings = bookings.filter(
+            (b) =>
+                b.date.slice(0, 10) === todayStr &&
+                (b.status === "PENDING" || b.status === "CONFIRMED")
+        ).length;
+        const upcomingBookings = bookings.filter(
+            (b) =>
+                new Date(b.date) >= new Date(todayStr) &&
+                (b.status === "PENDING" || b.status === "CONFIRMED")
+        ).length;
+        setStats({
+            todayBookings,
+            upcomingBookings,
+            activeSalons: salons.filter((s) => s.isActive !== false).length,
+        });
+    }, [bookings, salons, setStats]);
 
-      <header className="mb-8">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-          داشبورد سالن
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          خلاصه‌ای از وضعیت نوبت‌ها و اطلاعات حساب شما.
-        </p>
-      </header>
+    // هندلر برای شبیه‌سازی هوش مصنوعی
+    const handleAiSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!aiInput.trim()) return;
 
-      {isLoading ? (
-        <div className="space-y-6">
-          <div className="flex items-center gap-4">
-            <Skeleton className="h-12 w-12 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-5 w-32" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-xl" />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <Spinner className="h-4 w-4" />
-            <span className="text-sm text-zinc-500">در حال بارگذاری...</span>
-          </div>
-        </div>
-      ) : isError ? (
-        <Alert variant="destructive">
-          <AlertTitle>خطا در دریافت اطلاعات</AlertTitle>
-          <AlertDescription>
-            {(error as Error).message === "UNAUTHORIZED"
-              ? "لطفاً دوباره وارد شوید."
-              : "اتصال به سرور برقرار نشد یا خطا در دریافت اطلاعات کاربر."}
-          </AlertDescription>
-        </Alert>
-      ) : !hasSalon && !salonsLoading ? (
-        <section className="mt-10 flex flex-1 flex-col items-center justify-center gap-6 text-center">
-          <Card className="w-full max-w-md border-dashed bg-muted/40">
-            <CardHeader>
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Building2 className="h-6 w-6" />
-              </div>
-              <CardTitle>هنوز سالنی ثبت نکرده‌اید</CardTitle>
-              <CardDescription>
-                برای شروع استفاده از سیستم نوبت‌دهی، ابتدا سالن خود را ثبت کنید.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center gap-3">
-              <Link
-                href="/dashboard/salons/new"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "inline-flex items-center gap-2"
-                )}
-              >
-                <PlusCircle className="h-4 w-4" />
-                ثبت اولین سالن
-              </Link>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                بعد از ثبت سالن، خلاصه‌ی نوبت‌ها و گزارش‌ها در این صفحه نمایش داده
-                می‌شود.
-              </p>
-            </CardContent>
-          </Card>
-        </section>
-      ) : (
-        <section className="space-y-8">
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card>
-              <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-2">
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src="" alt="" />
-                  <AvatarFallback>
-                    {user?.name?.slice(0, 2) ?? user?.mobile?.slice(-2) ?? "؟"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="space-y-1">
-                  <CardTitle className="text-base">کاربر</CardTitle>
-                  <CardDescription>پروفایل شما</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
-                  {user?.name ?? "بدون نام"}
-                </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {user?.mobile ?? "نامشخص"}
-                </p>
-                <Link
-                  href="/dashboard/profile"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "mt-3 inline-flex"
-                  )}
-                >
-                  <User className="h-3.5 w-3.5 ml-1" />
-                  پروفایل من
-                </Link>
-              </CardContent>
-            </Card>
+        setIsProcessingAi(true);
+        setAiSuccessMessage("");
 
-            <Card>
-              <CardHeader className="space-y-0 pb-2">
-                <CardTitle className="text-base">وضعیت امروز</CardTitle>
-                <CardDescription>نوبت‌ها و ظرفیت</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
-                  {stats.todayBookings > 0
-                    ? `${stats.todayBookings} نوبت امروز`
-                    : "تقویم و نوبت‌ها در بخش نوبت‌ها نمایش داده می‌شود."}
-                </p>
-                {(stats.capacityPercent != null ||
-                  stats.upcomingBookings > 0) && (
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                    {stats.capacityPercent != null &&
-                      `${stats.capacityPercent}٪ ظرفیت`}
-                    {stats.capacityPercent != null &&
-                      stats.upcomingBookings > 0 &&
-                      " · "}
-                    {stats.upcomingBookings > 0 &&
-                      `${stats.upcomingBookings} نوبت پیش‌رو`}
-                  </p>
-                )}
-                <Link
-                  href="/dashboard/bookings"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "mt-3 inline-flex"
-                  )}
-                >
-                  <Calendar className="h-3.5 w-3.5 ml-1" />
-                  نوبت‌ها
-                </Link>
-              </CardContent>
-            </Card>
-            {primarySalon && (
-              <Card>
-                <CardHeader className="space-y-1">
-                  <CardTitle className="text-base">سالن شما</CardTitle>
-                  <CardDescription>
-                    {primarySalon.name}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-xs" dir="rtl">
-                  <p className="text-zinc-600 dark:text-zinc-300">
-                    {(primarySalon.city ?? "شهر نامشخص") +
-                      (primarySalon.address ? `، ${primarySalon.address}` : "")}
-                  </p>
-                  {typeof primarySalon.isActive === "boolean" && (
-                    <p className="text-[11px]">
-                      وضعیت نوبت‌گیری:{" "}
-                      <span
-                        className={
-                          primarySalon.isActive
-                            ? "text-emerald-600 dark:text-emerald-300"
-                            : "text-zinc-500 dark:text-zinc-400"
-                        }
-                      >
-                        {primarySalon.isActive ? "فعال" : "غیرفعال"}
-                      </span>
+        // شبیه‌سازی ریکوئست به API هوش مصنوعی
+        setTimeout(() => {
+            setIsProcessingAi(false);
+            setAiSuccessMessage("اطلاعات با موفقیت در سیستم حسابداری ثبت شد.");
+            setAiInput("");
+
+            // پاک کردن پیام موفقیت بعد از 3 ثانیه
+            setTimeout(() => setAiSuccessMessage(""), 3000);
+        }, 1500);
+    };
+
+    return (
+        <div className="p-6 w-full space-y-8 mx-auto">
+            {/* هدر و مسیر کاربر */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <Breadcrumb className="mb-2">
+                        <BreadcrumbList>
+                            <BreadcrumbItem>
+                                <BreadcrumbLink href="/dashboard">داشبورد</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <BreadcrumbPage>میز کار</BreadcrumbPage>
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                    <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight">
+                        سلام، {user?.name?.split(" ")[0] || "همکار عزیز"} 👋
+                    </h1>
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                        خلاصه‌ای از وضعیت امروز سالن «{primarySalon?.name || "شما"}»
                     </p>
-                  )}
-                  <Link
-                    href="/dashboard/salons"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "mt-2 inline-flex"
-                    )}
-                  >
-                    <Building2 className="h-3.5 w-3.5 ml-1" />
-                    مدیریت سالن‌ها
-                  </Link>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+                </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Link href="/dashboard/salons">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Building2 className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">سالن‌های من</CardTitle>
-                  <CardDescription>مشاهده و مدیریت سالن‌های شما</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/salons/new">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <PlusCircle className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">ایجاد سالن</CardTitle>
-                  <CardDescription>ثبت سالن جدید برای سیستم نوبت‌دهی</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/services">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Scissors className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">خدمات من</CardTitle>
-                  <CardDescription>لیست و مدیریت خدمات سالن‌های شما</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/services/new">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <PlusCircle className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">ایجاد خدمات</CardTitle>
-                  <CardDescription>
-                    افزودن خدمت به سالن (POST /api/v1/salons/:salonId/services)
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/bookings">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Calendar className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">نوبت‌ها</CardTitle>
-                  <CardDescription>لیست و مدیریت نوبت‌های ثبت‌شده</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/working-hours">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Clock className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">ساعات کاری</CardTitle>
-                  <CardDescription>تنظیم روزها و ساعات کاری سالن</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/break-times">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Coffee className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">زمان استراحت</CardTitle>
-                  <CardDescription>تعریف و مدیریت زمان‌های استراحت و تعطیلی</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/reviews">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <Star className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">نظرات</CardTitle>
-                  <CardDescription>مشاهده و مدیریت نظرات مشتریان سالن</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-            <Link href="/dashboard/subscriptions">
-              <Card className="transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
-                <CardHeader className="pb-2">
-                  <CreditCard className="h-8 w-8 text-zinc-500" />
-                  <CardTitle className="text-base">اشتراک</CardTitle>
-                  <CardDescription>مشاهده و مدیریت وضعیت اشتراک سالن</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          </div>
-        </section>
-      )}
-    </div>
-  );
+                {/* دکمه عملیات سریع (رزرو جدید دستی) */}
+                {hasSalon && (
+                    <Link href="/dashboard/bookings/new" className={cn(buttonVariants({ variant: "default" }))}>
+                        <PlusCircle className="ml-2 h-4 w-4" />
+                        نوبت جدید
+                    </Link>
+                )}
+            </div>
+
+            {isLoading && isLoadingBookings ? (
+                <div className="w-full space-y-6">
+                    <div className="grid gap-4 md:grid-cols-4">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className="h-32 rounded-xl" />
+                        ))}
+                    </div>
+                    <Skeleton className="h-[200px] w-full rounded-xl" />
+                </div>
+            ) : isError ? (
+                <Alert variant="destructive">
+                    <AlertTitle>خطا در دریافت اطلاعات</AlertTitle>
+                    <AlertDescription>مشکلی در ارتباط با سرور پیش آمده است.</AlertDescription>
+                </Alert>
+            ) : !hasSalon && !salonsLoading ? (
+                // Empty State (همان کدی که داشتی با کمی استایل بهتر)
+                <section className="mt-10 flex flex-1 flex-col items-center justify-center gap-6 text-center">
+                    <Card className="w-full max-w-md border-dashed bg-muted/40 shadow-none">
+                        {/* ... محتوای قبلی Empty State شما ... */}
+                    </Card>
+                </section>
+            ) : (
+                <>
+                    {/* ردیف اول: کارت‌های آمار سریع (Stat Cards) */}
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                        <Card className="bg-gradient-to-br from-zinc-50 to-zinc-100 dark:from-zinc-900 dark:to-zinc-800">
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium text-zinc-600 dark:text-zinc-400">درآمد امروز (تخمین)</CardTitle>
+                                <Wallet className="h-4 w-4 text-emerald-600" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{mockRevenue} <span className="text-sm font-normal text-zinc-500">تومان</span></div>
+                                <p className="text-xs text-emerald-600 flex items-center mt-1">
+                                    <TrendingUp className="h-3 w-3 ml-1" />
+                                    +۱۵٪ نسبت به دیروز
+                                </p>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium text-zinc-600 dark:text-zinc-400">نوبت‌های امروز</CardTitle>
+                                <Calendar className="h-4 w-4 text-blue-600" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{stats.todayBookings} <span className="text-sm font-normal text-zinc-500">نفر</span></div>
+                                <p className="text-xs text-zinc-500 mt-1">
+                                    {stats.upcomingBookings} نوبت پیش‌رو در این هفته
+                                </p>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium text-zinc-600 dark:text-zinc-400">ظرفیت اشغال شده</CardTitle>
+                                <Clock className="h-4 w-4 text-orange-500" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">۸۵٪</div>
+                                <div className="w-full bg-zinc-200 dark:bg-zinc-700 h-2 rounded-full mt-2">
+                                    <div className="bg-orange-500 h-2 rounded-full" style={{ width: '85%' }}></div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium text-zinc-600 dark:text-zinc-400">پروفایل شما</CardTitle>
+                                <Avatar className="h-6 w-6">
+                                    <AvatarImage src="" alt="" />
+                                    <AvatarFallback className="text-xs">{user?.name?.slice(0, 2) ?? "؟"}</AvatarFallback>
+                                </Avatar>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-sm font-bold truncate">{user?.mobile}</div>
+                                <p className="text-xs text-zinc-500 mt-1 truncate">{primarySalon?.name || "بدون سالن"}</p>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {/* ردیف سوم: تایم‌لاین و دسترسی‌های سریع */}
+                    <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-3">
+
+                        {/* ستون راست/وسط: لیست نوبت‌های امروز (بزرگتر) */}
+                        <Card className="md:col-span-2">
+                            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b">
+                                <div>
+                                    <CardTitle className="text-lg">نوبت‌های پیش‌رو (امروز)</CardTitle>
+                                    <CardDescription>برنامه زنده سالن</CardDescription>
+                                </div>
+                                <Link href="/dashboard/bookings" className="text-sm text-primary flex items-center hover:underline">
+                                    همه نوبت‌ها
+                                    <ArrowLeft className="h-4 w-4 mr-1" />
+                                </Link>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <div className="divide-y">
+                                    {bookings?.map((apt) => (
+                                        <div key={apt.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+                                            <div className="flex items-center gap-4">
+                                                <div className="text-center font-bold text-lg w-16 text-zinc-700 dark:text-zinc-300">
+                                                    {apt.startTime}
+                                                </div>
+                                                <div className="h-10 w-px bg-zinc-200 dark:bg-zinc-800"></div>
+                                                <div>
+                                                    <p className="font-semibold text-zinc-900 dark:text-zinc-100">{apt.customerName}</p>
+                                                    <p className="text-sm text-zinc-500 flex items-center gap-2 mt-1">
+                                                        <span>{apt.startTime}</span>
+                                                        <span className="w-1 h-1 rounded-full bg-zinc-300"></span>
+                                                        <span>آرایشگر: {apt.salon?.name.split(" ")[1]}</span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <Badge
+                                                variant={apt.status === "CONFIRMED" ? "default" : apt.status === "PENDING" ? "secondary" : "outline"}
+                                            >
+                                                {apt.status === "CONFIRMED" ? "تایید شده" : apt.status === "CANCELED_BY_USER" ? "کنسل کرد" : "کنسل شده"}
+                                            </Badge>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* ستون چپ: دسترسی‌های سریع (کوچکتر و جمع‌وجور) */}
+                        <Card>
+                            <CardHeader className="pb-4 border-b">
+                                <CardTitle className="text-lg">دسترسی سریع</CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-4">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Link href="/dashboard/services" className="flex flex-col items-center justify-center p-4 rounded-xl border border-zinc-100 bg-zinc-50/50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800 transition-colors gap-2 text-center">
+                                        <Scissors className="h-6 w-6 text-zinc-600 dark:text-zinc-400" />
+                                        <span className="text-xs font-medium">خدمات</span>
+                                    </Link>
+                                    <Link href="/dashboard/working-hours" className="flex flex-col items-center justify-center p-4 rounded-xl border border-zinc-100 bg-zinc-50/50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800 transition-colors gap-2 text-center">
+                                        <Clock className="h-6 w-6 text-zinc-600 dark:text-zinc-400" />
+                                        <span className="text-xs font-medium">ساعات کاری</span>
+                                    </Link>
+                                    <Link href="/dashboard/salons" className="flex flex-col items-center justify-center p-4 rounded-xl border border-zinc-100 bg-zinc-50/50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800 transition-colors gap-2 text-center">
+                                        <Building2 className="h-6 w-6 text-zinc-600 dark:text-zinc-400" />
+                                        <span className="text-xs font-medium">مدیریت سالن</span>
+                                    </Link>
+                                    <Link href="/dashboard/reviews" className="flex flex-col items-center justify-center p-4 rounded-xl border border-zinc-100 bg-zinc-50/50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800 transition-colors gap-2 text-center">
+                                        <Star className="h-6 w-6 text-zinc-600 dark:text-zinc-400" />
+                                        <span className="text-xs font-medium">نظرات</span>
+                                    </Link>
+                                </div>
+
+                                <div className="mt-4">
+                                    <Link href="/dashboard/subscriptions" className={cn(buttonVariants({ variant: "outline", className: "w-full" }))}>
+                                        <CreditCard className="ml-2 h-4 w-4" />
+                                        ارتقاء اشتراک
+                                    </Link>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                    </div>
+                </>
+            )}
+        </div>
+    );
 }

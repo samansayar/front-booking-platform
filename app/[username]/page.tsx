@@ -32,6 +32,7 @@ import { BookingSheet } from "@/components/booking/booking-sheet";
 import { ReviewForm } from "@/components/booking/review-form";
 import { useBookingStore } from "@/lib/store/booking-store";
 import Image from "next/image";
+import { ReviewCard } from "@/components/reviews/review-card";
 
 function StatItem({
     value,
@@ -158,30 +159,11 @@ function ReviewsList({ reviews }: { reviews: SalonReview[] }) {
     return (
         <div className="space-y-4" dir="rtl">
             {reviews.map((r) => (
-                <Card key={r.id} className="overflow-hidden">
-                    <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                        <div className="flex items-center gap-2">
-                            <StarRating value={r.rate ?? 0} />
-                            <span className="text-xs text-muted-foreground">
-                                {r.user?.mobile
-                                    ? `${r.user.mobile.slice(0, 4)}***${r.user.mobile.slice(-2)}`
-                                    : "کاربر"}
-                            </span>
-                        </div>
-                        {r.createdAt && (
-                            <span className="text-[10px] text-muted-foreground">
-                                {new Date(r.createdAt).toLocaleDateString("fa-IR")}
-                            </span>
-                        )}
-                    </CardHeader>
-                    {r.comment && (
-                        <CardContent className="pt-0">
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                {r.comment}
-                            </p>
-                        </CardContent>
-                    )}
-                </Card>
+                <ReviewCard
+                    key={r.id}
+                    review={r}
+                    isAdmin={false}
+                />
             ))}
         </div>
     );
@@ -448,19 +430,19 @@ export default function SalonProfilePage() {
                             >
                                 <TabsTrigger
                                     value="services"
-                                    // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                                // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
                                 >
                                     خدمات
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="reviews"
-                                    // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                                // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
                                 >
                                     نظرات
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="about"
-                                    // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                                // className="rounded-none border-b-2 border-transparent px-4 pb-3 data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none"
                                 >
                                     درباره
                                 </TabsTrigger>

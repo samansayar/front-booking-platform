@@ -166,6 +166,18 @@ export function useCancelBookingBySalonMutation() {
   });
 }
 
+export function useCancelBackBookingBySalonMutation() {
+  const token = useAuthStore((s) => s.token);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (bookingId: string) => cancelBookingBySalon(token!, bookingId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["salon-bookings"] });
+    },
+  });
+}
+
 // --- Update Booking Status (auth required) ---
 
 async function updateBookingStatus(
