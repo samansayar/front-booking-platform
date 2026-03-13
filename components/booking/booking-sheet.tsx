@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Calendar } from "@/components/ui/calendar";
+import { DatePickerPersian } from "@/components/ui/date-picker-persian";
 import { SlotPicker } from "@/components/booking/slot-picker";
 import { useBookingStore } from "@/lib/store/booking-store";
 import { useAvailableSlotsQuery, useCreateBookingMutation } from "@/lib/queries/bookings";
@@ -39,7 +39,7 @@ function StepIndicator({ current }: { current: number }) {
   ];
 
   return (
-    <div className="flex items-center justify-center gap-2" dir="rtl">
+    <div className="flex items-center justify-center gap-2">
       {steps.map((s, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <div
@@ -99,16 +99,17 @@ function DateTimeStep() {
   };
 
   return (
-    <div className="flex flex-col gap-4" dir="rtl">
+    <div className="flex flex-col gap-4">
       <div>
         <p className="mb-2 text-sm font-medium text-foreground">انتخاب تاریخ</p>
-        <div className="flex justify-center">
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            onSelect={handleDateSelect}
-            disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
-            className="rounded-xl border"
+        <div className="mx-auto ">
+          <DatePickerPersian
+            value={selectedDate}
+            onChange={handleDateSelect}
+            calendarProps={{
+              disabled: (d) => d < new Date(new Date().setHours(0, 0, 0, 0)),
+              className: "rounded-xl border",
+            }}
           />
         </div>
       </div>
@@ -385,7 +386,7 @@ export function BookingSheet() {
         side="bottom"
         className="max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:max-w-lg sm:mx-auto"
       >
-        <SheetHeader dir="rtl">
+        <SheetHeader>
           <SheetTitle>رزرو نوبت</SheetTitle>
           <SheetDescription>
             {serviceName && `خدمات: ${serviceName}`}

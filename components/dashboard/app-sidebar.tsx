@@ -28,6 +28,7 @@ import {
   User,
   LogOut,
 } from "lucide-react";
+import EnableNotification from "../enable-notification";
 
 const navItems = [
   { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
@@ -97,6 +98,7 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        <EnableNotification/>
       </SidebarContent>
 
       <SidebarFooter>

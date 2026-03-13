@@ -74,7 +74,7 @@ export function SlotPicker({
   }
 
   return (
-    <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+    <div className="grid grid-cols-4 gap-2 sm:grid-cols-4">
       {uniqueSlots.map((slot, index) => (
         <Button
           key={`${slot}-${index}`}

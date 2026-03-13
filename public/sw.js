@@ -13,22 +13,32 @@
 //     // Intentionally left blank – lets the browser handle requests normally.
 // });
 
-self.addEventListener('push', function (event) {
-    const data = event.data.json()
+self.addEventListener("push", function(event) {
 
-    self.registration.showNotification(data.title, {
-        body: data.body,
-        icon: '/file.svg',
-        data: data.url,
-    })
-})
+    const data = event.data.json();
 
-self.addEventListener('notificationclick', function (event) {
-    event.notification.close()
+    const options = {
+      body: data.body,
+      icon: "/file.svg",
+      data: {
+        url: data.url
+      }
+    };
+
     event.waitUntil(
-        clients.openWindow(event.notification.data)
-    )
-})
+      self.registration.showNotification(data.title, options)
+    );
+  });
+
+  self.addEventListener("notificationclick", function(event) {
+
+    event.notification.close();
+
+    event.waitUntil(
+      clients.openWindow(event.notification.data.url)
+    );
+  });
+
 
 
 const CACHE_NAME = "next-pwa-v1"
