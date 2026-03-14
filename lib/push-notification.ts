@@ -1,3 +1,5 @@
+import { fetchApi } from "@/lib/api"
+
 export function urlBase64ToUint8Array(base64String: string) {
 
     const padding = '='.repeat((4 - base64String.length % 4) % 4)
@@ -40,24 +42,34 @@ export function urlBase64ToUint8Array(base64String: string) {
     return subscription
   }
 
-  export async function sendSubscriptionToServer(subscription: PushSubscription) {
+export async function sendSubscriptionToServer(
+  subscription: PushSubscription,
+  token?: string | null
+) {
 
-    await fetch("/api/v1/push/subscribe", {
+    const response = await fetchApi("/api/v1/push/subscribe", {
       method: "POST",
       body: JSON.stringify(subscription),
       headers: {
         "Content-Type": "application/json"
-      }
+      },
+      token
     })
+
+    if (!response.ok) {
+      throw new Error("Failed to save push subscription")
+    }
 
   }
 
-  export async function enablePushNotifications() {
+  export async function enablePushNotifications(token?: string | null) {
 
     await requestNotificationPermission()
 
     const subscription = await subscribeUser()
 
-    await sendSubscriptionToServer(subscription)
+    await sendSubscriptionToServer(subscription, token)
+
+    return subscription
 
   }
