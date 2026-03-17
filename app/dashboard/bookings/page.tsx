@@ -113,7 +113,6 @@ function BookingCard({
     booking,
     onConfirm,
     onCancel,
-    onCancelBack,
     confirmLoading,
     cancelLoading,
 }: {
@@ -172,7 +171,7 @@ function BookingCard({
                         {booking.startTime} - {booking.endTime}
                     </Badge>
                 </div>
-                {canAct ? (
+                {canAct && (
                     <>
                         <Separator />
                         <div className="flex gap-2">
@@ -219,59 +218,6 @@ function BookingCard({
                                         <AlertDialogCancel>انصراف</AlertDialogCancel>
                                         <AlertDialogAction onClick={() => onCancel(booking.id)}>
                                             بله، لغو کن
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        <Separator />
-                        <div className="flex gap-2">
-                            {booking.status === "PENDING" && (
-                                <Button
-                                    size="sm"
-                                    variant="default"
-                                    disabled={confirmLoading}
-                                    onClick={() => onConfirm(booking.id)}
-                                    className="flex-1 gap-1"
-                                >
-                                    {confirmLoading ? (
-                                        <Loader2 className="size-3.5 animate-spin" />
-                                    ) : (
-                                        <CheckCircle2 className="size-3.5" />
-                                    )}
-                                    تایید
-                                </Button>
-                            )}
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button
-                                        size="sm"
-                                        variant="default"
-                                        disabled={cancelLoading}
-                                        className="flex-1 gap-1"
-                                    >
-                                        {cancelLoading ? (
-                                            <Loader2 className="size-3.5 animate-spin" />
-                                        ) : (
-                                            <XCircle className="size-3.5" />
-                                        )}
-                                        برگرداندن نوبت
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent dir="rtl">
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>برگرداندن نوبت</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            آیا از برگرداندن نوبت {booking.customerName} اطمینان دارید؟
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>انصراف</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onCancelBack(booking.id)}>
-                                            بله نوبتش را فعال کن
                                         </AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>

@@ -1,5 +1,3 @@
-// features/reviews/components/reviews-list.tsx
-
 "use client";
 
 import { MessageSquareOff } from "lucide-react";

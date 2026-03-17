@@ -51,6 +51,19 @@ export type SalonReview = {
   replies?: SalonReviewReply[] | null;
 };
 
+export type MyReview = {
+    id: string;
+    salonId: string;
+    userId: string;
+    rate: number;
+    comment?: string | null;
+    createdAt?: string;
+    user?: {
+      id?: string;
+      mobile?: string | null;
+    } | null;
+  };
+
 async function fetchMySalons(token: string): Promise<Salon[]> {
   const res = await fetchApi("/api/v1/salons/my", { token });
   if (res.status === 401) throw new Error("UNAUTHORIZED");
@@ -83,6 +96,25 @@ async function fetchSalonReviews(salonId: string): Promise<SalonReview[]> {
   if (!res.ok) throw new Error("FETCH_SALON_REVIEWS_FAILED");
   return (await res.json()) as SalonReview[];
 }
+
+async function fetchMyReviews(token: string): Promise<MyReview[]> {
+    const res = await fetchApi(`/api/v1/salons/{salonId}/reviews/my`, { token });
+    if (res.status === 401) throw new Error("UNAUTHORIZED");
+    if (!res.ok) throw new Error("FETCH_MY_REVIEWS_FAILED");
+    return (await res.json()) as MyReview[];
+  }
+
+  export function useMyReviewsQuery() {
+    const token = useAuthStore((s) => s.token);
+
+    return useQuery({
+      queryKey: ["my-reviews", token ?? ""],
+      queryFn: () => fetchMyReviews(token!),
+      enabled: !!token,
+      staleTime: 60 * 1000,
+      retry: (_, error) => (error as Error).message !== "UNAUTHORIZED",
+    });
+  }
 
 export function useMySalonsQuery() {
   const token = useAuthStore((s) => s.token);
@@ -176,4 +208,3 @@ export function useCreateReviewMutation(salonId: string | undefined) {
     },
   });
 }
-

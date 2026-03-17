@@ -1,5 +1,7 @@
 // features/reviews/types/reviews.types.ts
 
+import { onboardingData } from "./onboarding-data";
+
 export interface RawReview {
     id: string;
     userId: string;
@@ -134,4 +136,46 @@ export interface SubscriptionsListResponse {
     per_page: number;
     last_page: number;
   };
+}
+
+export type OnboardingStep = (typeof onboardingData.steps)[number];
+
+export type StepId = OnboardingStep["id"];
+
+export type StepType = OnboardingStep["type"];
+
+/*
+  تعیین نوع جواب هر step بر اساس type
+  single_select → string | null
+  multi_select → string[]
+*/
+export type AnswerValue<T extends StepType> =
+  T extends "multi_select" ? string[] : string | null;
+
+/*
+  ساخت type کامل answers از steps
+*/
+export type OnboardingAnswers = {
+  [K in StepId]?: string | string[] | null;
+};
+
+// types/notification.ts
+export interface Notification {
+    id: string
+    userId: string
+    title: string
+    message: string
+    isRead: boolean
+    createdAt: string
+    deletedAt: string | null
+}
+
+export interface NotificationsResponse {
+    data: Notification[]
+    meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+    }
 }

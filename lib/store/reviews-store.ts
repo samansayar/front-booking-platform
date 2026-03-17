@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import type { Review, ReviewsFilters } from "../types/reviews.types";
+import { Review, ReviewsFilters } from "../types";
 
 interface ReviewsState {
   // ─── Filters ─────────────────────────────────────────────

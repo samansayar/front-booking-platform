@@ -3,50 +3,51 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarGroup,
-    SidebarGroupContent,
-    SidebarGroupLabel,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
+    Sidebar, SidebarContent, SidebarFooter, SidebarGroup,
+    SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
+    SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-    LayoutDashboard,
-    Building2,
-    PlusCircle,
-    Scissors,
-    Calendar,
-    Clock,
-    Coffee,
-    Star,
-    CreditCard,
-    User,
-    LogOut,
+    LayoutDashboard, Building2, Calendar, Clock,
+    Star, CreditCard, User, LogOut,
 } from "lucide-react";
-import EnableNotification from "../enable-notification";
-
-const navItems = [
-    { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
-    { href: "/dashboard/salons", label: "سالن‌های من", icon: Building2 },
-    { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
-    { href: "/dashboard/working-hours", label: "تنظیم زمان کار و استراحت", icon: Clock },
-    { href: "/dashboard/reviews", label: "نظرات", icon: Star },
-    { href: "/dashboard/subscriptions", label: "اشتراک", icon: CreditCard },
-    { href: "/dashboard/profile", label: "پروفایل من", icon: User },
-] as const;
 
 type AppSidebarProps = {
     user?: { name?: string | null; mobile?: string | null } | null;
+    role?: "CUSTOMER" | "SALON_OWNER";
     onLogout: () => void;
 };
 
-export function AppSidebar({ user, onLogout }: AppSidebarProps) {
+export function AppSidebar({ user, role, onLogout }: AppSidebarProps) {
     const pathname = usePathname();
+    const { setOpenMobile } = useSidebar();
+
+    const getNavItems = () => {
+        const commonTop = [
+            { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
+        ];
+        const commonBottom = [
+            { href: "/dashboard/profile", label: "پروفایل من", icon: User },
+        ];
+        const ownerItems = [
+            { href: "/dashboard/salons", label: "سالن‌های من", icon: Building2 },
+            { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
+            { href: "/dashboard/working-hours", label: "تنظیم زمان کار و استراحت", icon: Clock },
+            { href: "/dashboard/reviews", label: "نظرات", icon: Star },
+            { href: "/dashboard/subscriptions", label: "اشتراک", icon: CreditCard },
+        ];
+        const customerItems = [
+            { href: "/dashboard/my-booking", label: "نوبت‌های من", icon: Calendar },
+            { href: "/dashboard/my-reviews", label: "نظرات من", icon: Star },
+        ];
+
+        if (role === "SALON_OWNER") return [...commonTop, ...ownerItems, ...commonBottom];
+        if (role === "CUSTOMER") return [...commonTop, ...customerItems, ...commonBottom];
+        return [...commonTop, ...commonBottom];
+    };
+
+    const navItems = getNavItems();
 
     return (
         <Sidebar className="w-64" dir="rtl" side="right" collapsible="offcanvas">
@@ -54,7 +55,11 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" className="flex items-center gap-3">
+                            <Link
+                                href="/dashboard"
+                                className="flex items-center gap-3"
+                                onClick={() => setOpenMobile(false)}
+                            >
                                 <Avatar className="h-8 w-8 rounded-lg">
                                     <AvatarImage src="" alt="" />
                                     <AvatarFallback className="rounded-lg text-xs">
@@ -71,6 +76,7 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
                                 </div>
                             </Link>
                         </SidebarMenuButton>
+
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
@@ -87,7 +93,10 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
                                 return (
                                     <SidebarMenuItem key={href}>
                                         <SidebarMenuButton asChild isActive={isActive} tooltip={label}>
-                                            <Link href={href}>
+                                            <Link
+                                                href={href}
+                                                onClick={() => setOpenMobile(false)}
+                                            >
                                                 <Icon className="h-4 w-4 shrink-0" />
                                                 <span>{label}</span>
                                             </Link>
@@ -98,7 +107,6 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
-                {/* <EnableNotification/> */}
             </SidebarContent>
 
             <SidebarFooter>
@@ -106,7 +114,7 @@ export function AppSidebar({ user, onLogout }: AppSidebarProps) {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             className="text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300"
-                            onClick={onLogout}
+                            onClick={() => { setOpenMobile(false); onLogout(); }}
                             tooltip="خروج"
                         >
                             <LogOut className="h-4 w-4 shrink-0" />

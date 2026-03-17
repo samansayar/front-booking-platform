@@ -49,16 +49,16 @@ export function ReviewsHeader({
                     </Button>
                 )}
 
-                {showAddButton && (
+                {/* {showAddButton && (
                     <Button size="sm" onClick={openCreateModal} className="gap-2">
                         <Plus className="h-4 w-4" />
                         افزودن نظر
                     </Button>
-                )}
+                )} */}
             </div>
         </div>
     );
 }
 
 // ─── باید import شود ─────────────────────────────────────────
-import { cn } from "@/lib/utils";import { useReviewsStore } from "@/lib/store/reviews-store";
+import { cn } from "@/lib/utils"; import { useReviewsStore } from "@/lib/store/reviews-store";

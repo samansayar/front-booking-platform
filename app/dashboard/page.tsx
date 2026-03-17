@@ -45,7 +45,7 @@ const mockRevenue = "۱۲,۵۰۰,۰۰۰";
 
 
 export default function DashboardPage() {
-    const { data: user, isLoading, isError, error } = useMeQuery();
+    const { data: user, isLoading, isError } = useMeQuery();
     const stats = useStatsStore((s) => s.stats);
     const { data: salons, isLoading: salonsLoading } = useMySalonsQuery();
 
@@ -54,14 +54,11 @@ export default function DashboardPage() {
     const setStats = useStatsStore((s) => s.setStats);
 
     const { data: bookings, isLoading: isLoadingBookings } = useSalonBookingsQuery(primarySalon?.id);
-    console.log(bookings)
     // const mockNextAppointments = bookings?.filter((data, i) => {
     //     return { id: i, customer: data.customerName, service: data.service?.name, time: data.service?.durationMinutes, staff: data.customerMobile, status: data.status }
     // });
     // AI Simulator State
     const [aiInput, setAiInput] = useState("");
-    const [isProcessingAi, setIsProcessingAi] = useState(false);
-    const [aiSuccessMessage, setAiSuccessMessage] = useState("");
 
     useEffect(() => {
         if (!bookings || !salons) return;
@@ -151,9 +148,22 @@ export default function DashboardPage() {
                 </Alert>
             ) : !hasSalon && !salonsLoading ? (
                 // Empty State (همان کدی که داشتی با کمی استایل بهتر)
-                <section className="mt-10 flex flex-1 flex-col items-center justify-center gap-6 text-center">
-                    <Card className="w-full max-w-md border-dashed bg-muted/40 shadow-none">
-                        {/* ... محتوای قبلی Empty State شما ... */}
+                <section className="mt-10 w-full flex flex-1 flex-col items-center justify-center gap-6 text-center">
+                    <Card className="border-dashed bg-muted/40">
+                        <CardHeader>
+                            <CardTitle>هنوز سالنی ثبت نکرده‌اید</CardTitle>
+                            <CardDescription>
+                                ابتدا سالن خود را ثبت کنید.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex items-center flex-col gap-4" dir="rtl">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                بعد از ثبت سالن، لیست و مدیریت همه سالن‌ها در این صفحه نمایش داده می‌شود.
+                            </p>
+                            <Button asChild>
+                                <Link href="/dashboard/salons/new">ایجاد سالن جدید</Link>
+                            </Button>
+                        </CardContent>
                     </Card>
                 </section>
             ) : (
@@ -296,6 +306,7 @@ export default function DashboardPage() {
                     </div>
                 </>
             )}
+            {/* <Link href={'/onboarding'}>Onboarding</Link> */}
         </div>
     );
 }
