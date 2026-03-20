@@ -15,7 +15,7 @@ import {
 
 type AppSidebarProps = {
     user?: { name?: string | null; mobile?: string | null } | null;
-    role?: "CUSTOMER" | "SALON_OWNER";
+    role?: string | undefined;
     onLogout: () => void;
 };
 

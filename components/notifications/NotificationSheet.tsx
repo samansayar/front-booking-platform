@@ -19,7 +19,6 @@ export function NotificationsSheet() {
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {
-            resetUnread()
             close()
         } else {
             resetUnread()
@@ -72,9 +71,9 @@ export function NotificationsSheet() {
                         </div>
                     )}
 
-                    {allNotifications.map((n) => (
+                    {allNotifications.map((n,_i) => (
                         <NotificationItem
-                            key={n.id}
+                            key={_i + 1}
                             notification={n}
                             onClose={close}
                         />

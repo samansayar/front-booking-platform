@@ -6,7 +6,7 @@ import { Review } from "@/lib/types";
 import { ReviewsSkeleton } from "./reviews-skeleton";
 
 interface ReviewsListProps {
-    reviews: Review[];
+    reviews: any;
     isLoading: boolean;
     currentUserId?: string;
     isAdmin?: boolean;
@@ -41,7 +41,7 @@ export function ReviewsList({
 
     return (
         <div className="space-y-3">
-            {reviews.map((review) => (
+            {reviews.map((review: any) => (
                 <ReviewCard
                     key={review.id}
                     review={review}

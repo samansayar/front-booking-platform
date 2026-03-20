@@ -14,7 +14,7 @@ export default function Home() {
                             SB
                         </span>
                         <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
-                            Subscription Barber
+                            سآلنت
                         </span>
                     </div>
                     <nav className="flex items-center gap-4 text-sm">
@@ -24,15 +24,14 @@ export default function Home() {
                         >
                             امکانات
                         </a>
-                        <a
+                        <Link
                             href="/auth"
                             className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-50 shadow-sm transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
                         >
                             ورود / ثبت‌نام
-                        </a>
+                        </Link>
                     </nav>
                 </header>
-                <InstallPrompt />
                 <section className="grid gap-12 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center">
                     <div className="space-y-6 text-right" dir="rtl">
                         <p className="inline-flex rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
@@ -50,18 +49,18 @@ export default function Home() {
                             یک جا.
                         </p>
                         <div className="flex flex-wrap items-center justify-end gap-3">
-                            <a
+                            <Link
                                 href="/auth"
                                 className="inline-flex items-center justify-center rounded-full bg-zinc-900 px-6 py-2.5 text-sm font-medium text-zinc-50 shadow-sm transition-colors hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
                             >
                                 شروع استفاده رایگان
-                            </a>
-                            <button
+                            </Link>
+                            <Button
                                 type="button"
                                 className="inline-flex items-center justify-center rounded-full border border-zinc-200 px-5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900"
                             >
                                 دیدن پنل مدیر
-                            </button>
+                            </Button>
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-4 text-xs text-zinc-500 dark:text-zinc-400">
                             <div className="flex items-center gap-1">
@@ -167,31 +166,4 @@ export default function Home() {
             </main>
         </div>
     );
-}
-
-
-function InstallPrompt() {
-  const [prompt, setPrompt] = useState<any>(null)
-
-  useEffect(() => {
-    const handler = (e: any) => {
-      e.preventDefault()
-      setPrompt(e)
-    }
-
-    window.addEventListener("beforeinstallprompt", handler)
-
-    return () => window.removeEventListener("beforeinstallprompt", handler)
-  }, [])
-
-  const install = async () => {
-    if (!prompt) return
-
-    prompt.prompt()
-    await prompt.userChoice
-  }
-
-  if (!prompt) return null
-
-  return <Button onClick={install}>Install App</Button>
 }

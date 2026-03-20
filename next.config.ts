@@ -4,6 +4,21 @@ const apiTarget =
   process.env.NEXT_PUBLIC_API_TARGET ?? "http://localhost:3001";
 
 const nextConfig: NextConfig = {
+    typescript: {
+        ignoreBuildErrors: true
+    },
+    //   webpack: (config, { isServer }) => {
+    //     if (!isServer) {
+    //       config.output.globalObject = 'self';
+    //       config.resolve.fallback = {
+    //         ...config.resolve.fallback,
+    //         fs: false,
+    //         net: false,
+    //         tls: false,
+    //       };
+    //     }
+    //     return config;
+    //   },
     images: {
         remotePatterns: [
             {

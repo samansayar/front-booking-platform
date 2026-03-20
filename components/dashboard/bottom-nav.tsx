@@ -1,93 +1,151 @@
+// components/layout/BottomNav.tsx
 "use client";
 
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
-import { LayoutDashboard, Building2, Calendar, User, Star } from "lucide-react";
+import { LayoutDashboard, Building2, Calendar, Star, Compass, User } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
-// تعریف پراپ برای دریافت نقش
-type BottomNavProps = {
-    role?: "CUSTOMER" | "SALON_OWNER";
+type NavItem = {
+    href: string;
+    label: string;
+    icon: React.ElementType;
+    featured?: boolean;
 };
+
+type BottomNavProps = {
+    role?: string | undefined;
+};
+
+const SPRING = { type: "spring", stiffness: 500, damping: 35, mass: 0.8 } as const;
+const SLIDE_SPRING = { type: "spring", stiffness: 320, damping: 28, mass: 0.9 } as const;
 
 export function BottomNav({ role }: BottomNavProps) {
     const pathname = usePathname();
     const scrollDirection = useScrollDirection();
 
-    // تولید منوها بر اساس نقش کاربر
-    const getNavItems = () => {
-        const commonTop = [
+    const getNavItems = (): NavItem[] => {
+        if (role === "SALON_OWNER") {
+            return [
+                { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
+                { href: "/dashboard/salons", label: "سالن‌ها", icon: Building2 },
+                { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
+                { href: "/dashboard/profile", label: "پروفایل", icon: User },
+            ];
+        }
+        return [
             { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
-        ];
-
-        const commonBottom = [
+            { href: "/dashboard/my-booking", label: "نوبت‌ها", icon: Calendar },
+            { href: "/explore", label: "اکسپلور", icon: Compass, featured: true },
+            { href: "/dashboard/my-reviews", label: "نظرات", icon: Star },
             { href: "/dashboard/profile", label: "پروفایل", icon: User },
         ];
-
-        const ownerItems = [
-            { href: "/dashboard/salons", label: "سالن‌ها", icon: Building2 },
-            { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
-        ];
-
-        const customerItems = [
-            { href: "/dashboard/my-booking", label: "نوبت‌ها", icon: Calendar },
-            { href: "/dashboard/my-reviews", label: "نظرات", icon: Star },
-        ];
-
-        if (role === "SALON_OWNER") {
-            return [...commonTop, ...ownerItems, ...commonBottom];
-        }
-
-        if (role === "CUSTOMER") {
-            return [...commonTop, ...customerItems, ...commonBottom];
-        }
-
-        // حالت پیش‌فرض
-        return [...commonTop, ...commonBottom];
     };
 
     const navItems = getNavItems();
 
     return (
-        <nav
-            className={cn(
-                "fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-background/80 backdrop-blur md:hidden dark:border-zinc-800",
-                "transition-transform duration-300 ease-in-out",
-                scrollDirection === "down" ? "translate-y-full" : "translate-y-0"
-            )}
+        <motion.nav
+            initial={false}
+            animate={{ y: scrollDirection === "down" ? "100%" : "0%" }}
+            transition={SLIDE_SPRING}
+            className={cn("fixed inset-x-0 bottom-0 z-40 md:hidden")}
         >
-            <div className="mx-auto flex max-w-2xl items-center justify-around px-4 py-2.5">
-                {navItems.map(({ href, label, icon: Icon }) => {
-                    // بررسی فعال بودن مسیر جاری
+            {/* shadcn bg/border variables — no hardcoded colors */}
+            < div className="absolute inset-0 bg-background/85 backdrop-blur-2xl border-t border-border" />
+
+            <div className="relative mx-auto flex max-w-2xl items-end justify-around px-1 pt-1 pb-2">
+                {navItems.map(({ href, label, icon: Icon, featured }) => {
                     const isActive =
                         pathname === href ||
                         (href !== "/dashboard" && pathname.startsWith(href));
+
+                    if (featured) {
+                        return (
+                            <div key={href} className="flex flex-col items-center -mt-20 -translate-y-2">
+                                <Link href={href} className="flex flex-col items-center gap-1.5">
+                                    <motion.span
+                                        whileTap={{ scale: 0.88 }}
+                                        transition={SPRING}
+                                        className="flex size-13 items-center justify-center rounded-2xl bg-foreground shadow-lg"
+                                    >
+                                        <motion.span
+                                            animate={isActive
+                                                ? { rotate: [0, -20, 20, 0] }
+                                                : { rotate: 0 }
+                                            }
+                                            transition={{ duration: .4, ease: "easeInOut" }}
+                                        >
+                                            <Icon className="h-6 w-6 text-background" />
+                                        </motion.span>
+                                    </motion.span>
+                                    <span className={cn(
+                                        "text-xs leading-none font-medium",
+                                        isActive ? "text-foreground" : "text-muted-foreground"
+                                    )}>
+                                        {label}
+                                    </span>
+                                </Link>
+                            </div>
+                        );
+                    }
 
                     return (
                         <Link
                             key={href}
                             href={href}
-                            className={cn(
-                                "flex flex-col items-center gap-1 text-xs",
-                                isActive ? "text-primary" : "text-zinc-500 dark:text-zinc-400"
-                            )}
+                            className="flex flex-col items-center gap-1.5 py-0.5 min-w-[48px]"
                         >
-                            <span
+                            <motion.span
+                                whileTap={{ scale: 0.82 }}
+                                transition={SPRING}
+                                className="relative flex h-9 w-9 items-center justify-center"
+                            >
+                                <AnimatePresence>
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="tab-bg"
+                                            className="absolute inset-0 rounded-xl bg-accent"
+                                            initial={{ opacity: 0, scale: 0.6 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.6 }}
+                                            transition={SPRING}
+                                        />
+                                    )}
+                                </AnimatePresence>
+
+                                <motion.span
+                                    animate={isActive
+                                        ? { y: [0, -3, 0], scale: [1, 1.18, 1] }
+                                        : { y: 0, scale: 1 }
+                                    }
+                                    transition={{ duration: 0.28, ease: "easeOut" }}
+                                    className="relative z-10"
+                                >
+                                    <Icon className={cn(
+                                        "size-6",
+                                        isActive ? "text-foreground" : "text-muted-foreground"
+                                    )} />
+                                </motion.span>
+                            </motion.span>
+
+                            <motion.span
+                                animate={{ opacity: isActive ? 1 : 1 }}
                                 className={cn(
-                                    "flex h-9 w-9 items-center justify-center rounded-full text-sm transition-colors",
+                                    "text-xs leading-none",
                                     isActive
-                                        ? "bg-primary/10 text-primary"
-                                        : "text-zinc-500 dark:text-zinc-400"
+                                        ? "text-foreground font-semibold"
+                                        : "text-muted-foreground font-normal"
                                 )}
                             >
-                                <Icon className="h-5 w-5" />
-                            </span>
-                            <span className="leading-none">{label}</span>
+                                {label}
+                            </motion.span>
                         </Link>
                     );
                 })}
             </div>
-        </nav>
+        </motion.nav >
     );
 }

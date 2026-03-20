@@ -1,6 +1,6 @@
 // store/notifications.ts
 import { create } from "zustand"
-import type { Notification } from "@/types/notification"
+import { Notification } from "../types"
 
 interface NotificationsState {
     unreadCount: number

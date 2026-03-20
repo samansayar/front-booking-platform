@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
     Star,
@@ -12,6 +12,7 @@ import {
     Instagram,
     MessageCircle,
     CalendarDays,
+    Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -33,6 +34,7 @@ import { ReviewForm } from "@/components/booking/review-form";
 import { useBookingStore } from "@/lib/store/booking-store";
 import Image from "next/image";
 import { ReviewCard } from "@/components/reviews/review-card";
+import { useAuthStore } from "@/lib/store/auth-store";
 
 function StatItem({
     value,
@@ -283,7 +285,8 @@ export default function SalonProfilePage() {
     const params = useParams<{ username: string }>();
     const username = params?.username;
     const [activeTab, setActiveTab] = useState("services");
-
+    const token = useAuthStore(e => e.token);
+    const router = useRouter();
     const {
         data: salon,
         isLoading: salonLoading,
@@ -312,7 +315,7 @@ export default function SalonProfilePage() {
             : "0";
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen w-full bg-background">
             <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
                 <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
                     <Link
@@ -322,15 +325,19 @@ export default function SalonProfilePage() {
                         <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                             SB
                         </span>
-                        Subscription Barber
+                        سآلنت
                     </Link>
-                    <Button asChild size="sm">
-                        <Link href="/auth">ورود / ثبت‌نام</Link>
-                    </Button>
+                    {!token ? (
+                        <Button size="sm">
+                            <Link href="/auth">ورود / ثبت‌نام</Link>
+                        </Button>
+                    ) : (
+                        <Button size={'icon-lg'} variant={'outline'} onClick={() => router.push('/dashboard')}><Home /></Button>
+                    )}
                 </div>
-            </header>
+            </header >
 
-            <main className="mx-auto max-w-2xl px-4 pb-16">
+            <main className="mx-auto max-w-2xl w-full justify-center flex items-center flex-col px-4 pb-16">
                 {loading ? (
                     <div className="space-y-6 pt-8">
                         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
@@ -410,7 +417,7 @@ export default function SalonProfilePage() {
 
                         {/* Banner */}
                         {salon.bannerImageUrl && (
-                            <div className="mt-6 overflow-hidden rounded-xl border">
+                            <div className="mt-6 w-full overflow-hidden rounded-xl border">
                                 <img
 
                                     src={salon.bannerImageUrl}
@@ -423,7 +430,7 @@ export default function SalonProfilePage() {
                         <Separator className="my-6" />
 
                         {/* Tabs */}
-                        <Tabs id="salon-tabs" value={activeTab} onValueChange={setActiveTab}>
+                        <Tabs id="salon-tabs" className="w-full" value={activeTab} onValueChange={setActiveTab}>
                             <TabsList
                                 variant="line"
                                 className="w-full justify-start gap-0 border-b bg-transparent p-0"
@@ -448,7 +455,7 @@ export default function SalonProfilePage() {
                                 </TabsTrigger>
                             </TabsList>
                             <div className="mt-6">
-                                <TabsContent value="services" className="mt-0">
+                                <TabsContent value="services" className="mt-0 w-full">
                                     {servicesLoading ? (
                                         <div className="grid gap-3 sm:grid-cols-2">
                                             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -472,7 +479,7 @@ export default function SalonProfilePage() {
                                         />
                                     )}
                                 </TabsContent>
-                                <TabsContent value="reviews" className="mt-0">
+                                <TabsContent value="reviews" className="mt-0 w-full">
                                     {reviewsLoading ? (
                                         <div className="space-y-4">
                                             {[1, 2, 3].map((i) => (
@@ -495,7 +502,7 @@ export default function SalonProfilePage() {
                                         </>
                                     )}
                                 </TabsContent>
-                                <TabsContent value="about" className="mt-0">
+                                <TabsContent value="about" className="mt-0 w-full">
                                     <AboutSection salon={salon} />
                                 </TabsContent>
                             </div>
@@ -504,6 +511,6 @@ export default function SalonProfilePage() {
                 )}
             </main>
             <BookingSheet />
-        </div>
+        </div >
     );
 }

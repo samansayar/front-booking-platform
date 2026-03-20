@@ -172,3 +172,70 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.neshan-salon-popup .mapboxgl-popup-content {
+    border-radius: 12px !important;
+    padding: 0 !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+    overflow: hidden;
+  }
+
+  .neshan-salon-popup .mapboxgl-popup-tip {
+    border-top-color: white !important;
+  }
+
+  .salon-marker {
+    width: 36px;
+    height: 44px;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform 150ms ease;
+  }
+
+  .salon-marker:hover {
+    transform: scale(1.15) translateY(-4px);
+  }
+
+  .salon-marker__pin path {
+    fill: #6366f1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+  }
+
+  .salon-marker__pin circle {
+    fill: white;
+  }
+
+  .salon-popup .mapboxgl-popup-content {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .salon-popup__content {
+    direction: rtl;
+    padding: 14px;
+    font-family: system-ui;
+  }
+
+  .salon-popup__content h3 {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .salon-popup__content > button {
+    width: 100%;
+    margin-top: 10px;
+    background: #6366f1;
+    color: white;
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .map-click-marker {
+    width: 28px;
+    height: 28px;
+    background: #ef4444;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }

@@ -25,7 +25,7 @@ type VerifyOtpSuccess = {
     access_token?: string;
     accessToken?: string;
     token?: string;
-    user?: { id: string; mobile?: string; role?: string };
+    user?: { id: string; mobile?: string; role?: string, name?: string };
 };
 
 async function verifyOtp(mobile: string, code: string) {

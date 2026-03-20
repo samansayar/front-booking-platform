@@ -52,13 +52,14 @@ const initialState = {
 
 export const useBookingStore = create<BookingState>((set) => ({
   ...initialState,
-  openSheet: (params) =>
-    set({
-      ...initialState,
-      open: true,
-      step: "datetime",
-      ...params,
-    }),
+  openSheet: (params) => {
+      set({
+        ...initialState,
+        open: true,
+        step: "datetime",
+        ...params,
+      })
+  },
   closeSheet: () => set({ open: false }),
   setDate: (date) => set({ date }),
   setSlot: (time) => set({ startTime: time }),

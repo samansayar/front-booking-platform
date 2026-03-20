@@ -71,6 +71,12 @@ async function fetchMySalons(token: string): Promise<Salon[]> {
   return (await res.json()) as Salon[];
 }
 
+async function fetchAllSalons(): Promise<Salon[]> {
+  const res = await fetchApi("/api/v1/salons");
+  if (!res.ok) throw new Error("FETCH_MY_SALONS_FAILED");
+  return (await res.json()) as Salon[];
+}
+
 async function fetchSalon(token: string, id: string): Promise<Salon> {
   const res = await fetchApi(`/api/v1/salons/${id}`, { token });
   if (res.status === 401) throw new Error("UNAUTHORIZED");
@@ -115,6 +121,15 @@ async function fetchMyReviews(token: string): Promise<MyReview[]> {
       retry: (_, error) => (error as Error).message !== "UNAUTHORIZED",
     });
   }
+
+export function useAllSalonsQuery() {
+  return useQuery({
+    queryKey: ["all-salons"],
+    queryFn: () => fetchAllSalons(),
+    staleTime: 60 * 1000,
+    retry: (_, error) => (error as Error).message !== "Not found",
+  });
+}
 
 export function useMySalonsQuery() {
   const token = useAuthStore((s) => s.token);

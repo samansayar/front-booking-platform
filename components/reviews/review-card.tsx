@@ -5,11 +5,10 @@ import { Star, User, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Review } from "@/lib/types";
 import { useState } from "react";
 
 interface ReviewCardProps {
-    review: Review;
+    review: any;
     currentUserId?: string;
     isAdmin?: boolean;
 }

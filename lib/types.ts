@@ -179,3 +179,56 @@ export interface NotificationsResponse {
         totalPages: number
     }
 }
+
+// types/salon.types.ts
+export interface Salon {
+    id: string;
+    username?: string;
+    name: string;
+    description?: string;
+    profileImageUrl?: string;
+    bannerImageUrl?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    lat?: number;
+    lng?: number;
+    isActive: boolean;
+    averageRating: number;
+    reviewCount: number;
+    services: Service[];
+    workingDays: WorkingDay[];
+    priceRange: 'budget' | 'moderate' | 'premium';
+    distance?: number;
+    isOpen?: boolean;
+  }
+
+  export interface Service {
+    id: string;
+    name: string;
+    description?: string;
+    durationMinutes: number;
+    price: number;
+    isActive: boolean;
+  }
+
+  export interface WorkingDay {
+    id: string;
+    dayOfWeek: number;
+    workingHours: WorkingHour[];
+  }
+
+  export interface WorkingHour {
+    startTime: string;
+    endTime: string;
+  }
+
+  export interface ExploreFilters {
+    searchQuery: string;
+    city?: string;
+    priceRange?: string[];
+    rating?: number;
+    services?: string[];
+    sortBy: 'popular' | 'nearest' | 'rating' | 'price';
+    isOpenNow?: boolean;
+  }

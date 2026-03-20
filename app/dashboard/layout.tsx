@@ -40,13 +40,19 @@ export default function DashboardLayout({
     const rehydrated = useAuthStore((s) => s.rehydrated);
     const logout = useAuthStore((s) => s.logout);
     const clearStats = useStatsStore((s) => s.clearStats);
+    const setUser = useAuthStore((s) => s.setUser);
+    const user2 = useAuthStore((s) => s.user);
 
     // دریافت اطلاعات کاربر (شامل Role)
     const { data: user, error, isLoading } = useMeQuery();
 
-
+    console.log(user)
 
     const { incrementUnread } = useNotificationsStore()
+
+    useEffect(() => {
+        setUser(isLoading ? {} : user ?? {})
+    }, [user, isLoading]);
 
     useEffect(() => {
         const sock = socket(token).connect()

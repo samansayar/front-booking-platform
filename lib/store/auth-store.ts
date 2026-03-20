@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { getTokenFromCookie, setTokenCookie } from "@/lib/cookie";
 
 export type User = {
@@ -18,21 +19,36 @@ type AuthState = {
   rehydrate: () => void;
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
-  user: null,
-  rehydrated: false,
-  setToken: (token) => {
-    setTokenCookie(token);
-    set({ token });
-  },
-  setUser: (user) => set({ user }),
-  logout: () => {
-    setTokenCookie(null);
-    set({ token: null, user: null });
-  },
-  rehydrate: () => {
-    const token = getTokenFromCookie();
-    set({ token: token ?? null, rehydrated: true });
-  },
-}));
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      token: null,
+      user: null,
+      rehydrated: false,
+
+      setToken: (token) => {
+        setTokenCookie(token);
+        set({ token });
+      },
+
+      setUser: (user) => set({ user }),
+
+      logout: () => {
+        setTokenCookie(null);
+        set({ token: null, user: null });
+      },
+
+      rehydrate: () => {
+        const token = getTokenFromCookie();
+        set({ token: token ?? null, rehydrated: true });
+      },
+    }),
+    {
+      name: "auth-storage", // localStorage key
+      partialize: (state) => ({
+        user: state.user,   // only persist user (optional)
+        token: state.token, // remove this if you only want cookie token
+      }),
+    }
+  )
+);
