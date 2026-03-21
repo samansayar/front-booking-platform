@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
     LayoutDashboard, Building2, Calendar, Clock,
     Star, CreditCard, User, LogOut,
+    Heart,
 } from "lucide-react";
 
 type AppSidebarProps = {
@@ -35,11 +36,13 @@ export function AppSidebar({ user, role, onLogout }: AppSidebarProps) {
             { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
             { href: "/dashboard/working-hours", label: "تنظیم زمان کار و استراحت", icon: Clock },
             { href: "/dashboard/reviews", label: "نظرات", icon: Star },
+            { href: "/dashboard/saved-salon", label: "ذخیره شده ها", icon: Heart },
             { href: "/dashboard/subscriptions", label: "اشتراک", icon: CreditCard },
         ];
         const customerItems = [
             { href: "/dashboard/my-booking", label: "نوبت‌های من", icon: Calendar },
             { href: "/dashboard/my-reviews", label: "نظرات من", icon: Star },
+            { href: "/dashboard/saved-salon", label: "ذخیره شده ها", icon: Heart },
         ];
 
         if (role === "SALON_OWNER") return [...commonTop, ...ownerItems, ...commonBottom];

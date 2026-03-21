@@ -7,12 +7,23 @@ import { useExploreStore } from "@/lib/store/explore-store";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import { useCheckSavedSalonQuery, useToggleSavedSalonMutation } from '@/lib/queries/saved-salons';
+import { useState } from "react";
+
 
 export default function SalonCard({ salon }: { salon: Salon }) {
-    const { savedSalons, toggleSaveSalon } = useExploreStore();
+    const { savedSalons } = useExploreStore();
     const router = useRouter();
-    const isSaved = savedSalons.includes(salon.id);
+    const { data } = useCheckSavedSalonQuery(salon.id)
+    const [isSaved, setIsSaved] = useState(data?.saved || savedSalons);
+    const toggleMutation = useToggleSavedSalonMutation()
+    const handleToggle = () => {
+        toggleMutation.mutate({
+            salonId: salon.id,
+            isSaved: data?.saved,
+        })
+        setIsSaved(data?.saved);
+    }
 
     return (
         <div
@@ -29,7 +40,7 @@ export default function SalonCard({ salon }: { salon: Salon }) {
 
                 {/* Save */}
                 <button
-                    onClick={(e) => { e.stopPropagation(); toggleSaveSalon(salon.id); }}
+                    onClick={(e) => { e.stopPropagation(); handleToggle(); }}
                     className="absolute top-2 left-2 p-1.5 bg-background/75 backdrop-blur-sm rounded-full"
                 >
                     <Heart className={cn(

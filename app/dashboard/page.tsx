@@ -58,7 +58,7 @@ export default function DashboardPage() {
     //     return { id: i, customer: data.customerName, service: data.service?.name, time: data.service?.durationMinutes, staff: data.customerMobile, status: data.status }
     // });
     // AI Simulator State
-    const [aiInput, setAiInput] = useState("");
+    // const [aiInput, setAiInput] = useState("");
 
     useEffect(() => {
         if (!bookings || !salons) return;
@@ -81,23 +81,23 @@ export default function DashboardPage() {
     }, [bookings, salons, setStats]);
 
     // هندلر برای شبیه‌سازی هوش مصنوعی
-    const handleAiSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!aiInput.trim()) return;
+    // const handleAiSubmit = (e: React.FormEvent) => {
+    //     e.preventDefault();
+    //     if (!aiInput.trim()) return;
 
-        setIsProcessingAi(true);
-        setAiSuccessMessage("");
+    //     setIsProcessingAi(true);
+    //     setAiSuccessMessage("");
 
-        // شبیه‌سازی ریکوئست به API هوش مصنوعی
-        setTimeout(() => {
-            setIsProcessingAi(false);
-            setAiSuccessMessage("اطلاعات با موفقیت در سیستم حسابداری ثبت شد.");
-            setAiInput("");
+    //     // شبیه‌سازی ریکوئست به API هوش مصنوعی
+    //     setTimeout(() => {
+    //         setIsProcessingAi(false);
+    //         setAiSuccessMessage("اطلاعات با موفقیت در سیستم حسابداری ثبت شد.");
+    //         setAiInput("");
 
-            // پاک کردن پیام موفقیت بعد از 3 ثانیه
-            setTimeout(() => setAiSuccessMessage(""), 3000);
-        }, 1500);
-    };
+    //         // پاک کردن پیام موفقیت بعد از 3 ثانیه
+    //         setTimeout(() => setAiSuccessMessage(""), 3000);
+    //     }, 1500);
+    // };
 
     return (
         <div className="p-6 w-full space-y-8 mx-auto">

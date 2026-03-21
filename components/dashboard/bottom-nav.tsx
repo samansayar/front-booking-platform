@@ -4,7 +4,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
-import { LayoutDashboard, Building2, Calendar, Star, Compass, User } from "lucide-react";
+import { LayoutDashboard, Building2, Calendar, Star, Compass, User, Heart } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -30,7 +30,8 @@ export function BottomNav({ role }: BottomNavProps) {
         if (role === "SALON_OWNER") {
             return [
                 { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
-                { href: "/dashboard/salons", label: "سالن‌ها", icon: Building2 },
+                { href: "/dashboard/saved-salon", label: "ذخیره ها", icon: Heart },
+                { href: "/explore", label: "اکسپلور", icon: Compass, featured: true },
                 { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
                 { href: "/dashboard/profile", label: "پروفایل", icon: User },
             ];

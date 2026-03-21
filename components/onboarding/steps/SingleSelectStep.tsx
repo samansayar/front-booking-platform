@@ -11,6 +11,7 @@ interface Option {
 
 interface Step {
     id: string;
+    grid: number
     options: Option[];
 }
 
@@ -68,10 +69,12 @@ export default function SingleSelectStep({ step }: { step: Step }) {
         setAnswer(step.id as any, optionId);
     };
 
+
+    const grid = `grid-cols-${step?.grid || 1}`;
     return (
         <motion.div
             key={step.id}
-            className="grid gap-3"
+            className={cn("grid", grid, 'gap-2.5')}
             variants={listVariants}
             initial="hidden"
             animate="visible"

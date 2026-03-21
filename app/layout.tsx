@@ -24,7 +24,7 @@ export default function RootLayout({
             <body className="antialiased select-none">
                 <DirectionProvider dir="rtl">
                     <Providers>{children}</Providers>
-                    <Sonner position="top-center" richColors dir="rtl" />
+                    <Sonner position="bottom-center" richColors dir="rtl" />
                 </DirectionProvider>
 
             </body>

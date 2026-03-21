@@ -41,12 +41,11 @@ export default function DashboardLayout({
     const logout = useAuthStore((s) => s.logout);
     const clearStats = useStatsStore((s) => s.clearStats);
     const setUser = useAuthStore((s) => s.setUser);
-    const user2 = useAuthStore((s) => s.user);
+    // const checkOnboarding = useOnboardingStore();
 
     // دریافت اطلاعات کاربر (شامل Role)
     const { data: user, error, isLoading } = useMeQuery();
 
-    console.log(user)
 
     const { incrementUnread } = useNotificationsStore()
 
@@ -55,6 +54,7 @@ export default function DashboardLayout({
     }, [user, isLoading]);
 
     useEffect(() => {
+
         const sock = socket(token).connect()
 
         sock.on("connect", () => {
@@ -83,6 +83,13 @@ export default function DashboardLayout({
         }
     }, [token])
 
+
+    // useEffect(() => {
+    //     if (token !== "" && checkOnboarding.isFill === false) {
+    //         checkOnboarding.checkOnboarding(token);
+    //     }
+    //     if (!checkOnboarding.isFill) return router.push('/onboarding');
+    // }, [token, checkOnboarding.isFill]);
 
 
 

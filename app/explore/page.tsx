@@ -8,7 +8,6 @@ import FilterSidebar from "@/components/explore/FilterSidebar";
 import SalonList from "@/components/explore/SalonList";
 import { Button } from "@/components/ui/button";
 import { Map, List } from "lucide-react";
-import LocationErrorBanner from "@/components/explore/LocationErrorBanner";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { useAllSalonsQuery } from "@/lib/queries/salons";
 import { Skeleton } from "@/components/ui/skeleton";

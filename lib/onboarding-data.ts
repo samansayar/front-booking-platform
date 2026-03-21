@@ -15,6 +15,23 @@ export const onboardingData = {
         ],
       },
       {
+        id: "city",
+        type: "multi_select" as const,
+        title: "برای پیشنهاد بهتر خدمات",
+        description: "کدوم شهر ها میخوای برای انجام خدمات وقت رزرو کنی؟",
+        optional: false,
+        grid: 3,
+        options: [
+          { id: "nowshahr", label: "نوشهر" },
+          { id: "nur", label: "نور" },
+          { id: "royan", label: "رویان" },
+          { id: "izadshahr", label: "ایزدشهر" },
+          { id: "rostamrod", label: "رستمرود" },
+          { id: "mahmoudabad", label: "محمودآباد" },
+          { id: "chamestan", label: "چمستان" },
+        ],
+      },
+      {
         id: "gender",
         type: "single_select" as const,
         title: "برای پیشنهاد بهتر خدمات",
