@@ -1,7 +1,6 @@
 // app/dashboard/staff/page.tsx
 'use client';
 
-import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,20 +12,26 @@ import {
     LogOut, Settings, ChevronLeft, Phone
 } from 'lucide-react';
 import { format } from 'date-fns-jalali';
+import { useMemo, useState } from 'react';
 import { useMeQuery } from '@/lib/queries/me';
-import { useStaffBookings, useStaffCustomers } from '@/hooks/use-staff-bookings';
+import {
+    useStaffBookingsQuery,
+    useUniqueStaffCustomers,
+    type StaffBookingUi,
+} from '@/lib/queries/staff-bookings';
 import { useRouter } from 'next/navigation';
-import { useWorkingDaysQuery } from '@/lib/queries/working-hours';
-import { useBreakTimesQuery, useCreateBreakMutation } from '@/lib/queries/break-times';
 import { WeeklySchedule } from './schedule/weekly-schedule';
 import { BreakTimesList } from './schedule/break-times-list';
 import { BreakTimeDialog } from './schedule/break-time-dialog';
-import { useCreateStaffBreakMutation, useStaffBreakTimesQuery, useStaffWorkingDaysQuery } from '@/lib/queries/staff-working-hours';
+import {
+    useCreateStaffBreakMutation,
+    useStaffBreakTimesQuery,
+    useStaffWorkingDaysQuery,
+} from '@/lib/queries/staff-working-hours';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { useMySalonsQuery } from '@/lib/queries/salons';
-import { useMyInvitationsQuery, useStaffMyByTokenQuery } from '@/lib/queries/staff';
+import { useStaffMyByTokenQuery } from '@/lib/queries/staff';
 
 type TabType = 'bookings' | 'customers' | 'schedule' | 'stats';
 
@@ -34,34 +39,49 @@ export default function StaffDashboard() {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<TabType>('bookings');
     const { data: profile, isLoading: isLoadingMe } = useMeQuery();
-    const { data: bookings, isLoading: bookingsLoading } = useStaffBookings();
-    const { data: customers } = useStaffCustomers();
+    const { data: bookings, isLoading: bookingsLoading } = useStaffBookingsQuery();
+    const customers = useUniqueStaffCustomers(bookings);
 
-    const [staffId, setstaffId] = useState<string | undefined>(undefined)
-    const { data: staff, isLoading: isLoadingSalons } = useStaffMyByTokenQuery(true);
+    const [membershipId, setMembershipId] = useState<string | undefined>();
+    const { data: staffRows, isLoading: isLoadingSalons } = useStaffMyByTokenQuery(true);
 
-    const todayBookings = bookings?.filter(b =>
+    const acceptedMemberships = useMemo(
+        () => staffRows?.filter((m) => m.status === 'ACCEPTED') ?? [],
+        [staffRows]
+    );
+
+    const selectedMembership = useMemo(
+        () => acceptedMemberships.find((m) => m.id === membershipId),
+        [acceptedMemberships, membershipId]
+    );
+
+    const salonIdForSchedule = selectedMembership?.salonId;
+    const salonStaffIdForSchedule = selectedMembership?.id;
+
+    const todayBookings = bookings?.filter((b) =>
         format(new Date(b.date), 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
-    ) || [];
+    ) ?? [];
 
-    if (isLoadingMe && isLoadingSalons) {
-        return <div>Loading...</div>
+    if (isLoadingMe || isLoadingSalons) {
+        return <div className="container p-4 text-muted-foreground">در حال بارگذاری…</div>;
     }
     return (
         <div className="min-h-screen bg-background pb-20">
 
 
-            <div>
-                <Select onValueChange={(value) => setstaffId(value)}>
-                    <Label className="mb-1">انتخاب سالن</Label>
-                    <SelectTrigger className="mx-auto w-full">
-                        <SelectValue placeholder="برای تنظیم ساعت کاری سالن خود را انتخاب کنید." />
+            <div className="container px-4 pt-4">
+                <Label className="mb-1 block text-sm">سالن (برای بخش برنامه و ساعت کاری)</Label>
+                <Select
+                    value={membershipId ?? ''}
+                    onValueChange={(value) => setMembershipId(value || undefined)}
+                >
+                    <SelectTrigger className="w-full">
+                        <SelectValue placeholder="سالنی که در آن پرسنل هستید را انتخاب کنید" />
                     </SelectTrigger>
-
                     <SelectContent>
-                        {staff?.map((sff) => (
-                            <SelectItem key={sff.id + 1} value={sff.id}>
-                                {sff?.salon.name}
+                        {acceptedMemberships.map((m) => (
+                            <SelectItem key={m.id} value={m.id}>
+                                {m.salon?.name ?? 'سالن'}
                             </SelectItem>
                         ))}
                     </SelectContent>
@@ -72,12 +92,14 @@ export default function StaffDashboard() {
                 <div className="container flex h-14 items-center justify-between px-4">
                     <div className="flex items-center gap-3">
                         <Avatar className="size-9">
-                            <AvatarImage src={profile?.photo} />
+                            <AvatarImage src={profile?.photo ?? undefined} />
                             <AvatarFallback>{profile?.name?.[0]}</AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
                             <span className="text-sm font-medium">{profile?.name}</span>
-                            <span className="text-xs text-muted-foreground">{profile?.salon?.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                                {selectedMembership?.salon?.name ?? 'داشبورد پرسنل'}
+                            </span>
                         </div>
                     </div>
                     <Button onClick={() => router.push('/dashboard/profile')} variant="ghost" size="icon">
@@ -135,7 +157,13 @@ export default function StaffDashboard() {
                 <AnimatePresence mode="wait">
                     {activeTab === 'bookings' && <BookingsTab key="bookings" bookings={bookings} loading={bookingsLoading} />}
                     {activeTab === 'customers' && <CustomersTab key="customers" customers={customers} />}
-                    {activeTab === 'schedule' && <ScheduleTab key="schedule" staffId={staffId} staff={staff} />}
+                    {activeTab === 'schedule' && (
+                        <ScheduleTab
+                            key="schedule"
+                            salonId={salonIdForSchedule}
+                            salonStaffId={salonStaffIdForSchedule}
+                        />
+                    )}
                     {activeTab === 'stats' && <StatsTab key="stats" />}
                 </AnimatePresence>
             </div>
@@ -144,21 +172,28 @@ export default function StaffDashboard() {
 }
 
 // Bookings Tab
-function BookingsTab({ bookings, loading }: any) {
+function BookingsTab({
+    bookings,
+    loading,
+}: {
+    bookings: StaffBookingUi[] | undefined;
+    loading: boolean;
+}) {
     const [filter, setFilter] = useState<'all' | 'today' | 'upcoming'>('today');
 
-    const filtered = bookings?.filter((b: any) => {
-        const bookingDate = new Date(b.date);
-        const today = new Date();
+    const filtered =
+        bookings?.filter((b) => {
+            const bookingDate = new Date(b.date);
+            const today = new Date();
 
-        if (filter === 'today') {
-            return format(bookingDate, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
-        }
-        if (filter === 'upcoming') {
-            return bookingDate > today;
-        }
-        return true;
-    }) || [];
+            if (filter === 'today') {
+                return format(bookingDate, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
+            }
+            if (filter === 'upcoming') {
+                return b.startAt > new Date();
+            }
+            return true;
+        }) ?? [];
 
     return (
         <motion.div
@@ -197,17 +232,20 @@ function BookingsTab({ bookings, loading }: any) {
                 </Card>
             ) : (
                 <div className="space-y-2">
-                    {filtered.map((booking: any) => (
+                    {filtered.map((booking) => (
                         <Card key={booking.id} className="p-4 active:scale-[0.98] transition-transform">
                             <div className="flex items-start justify-between mb-2">
                                 <div className="flex items-center gap-2">
                                     <Avatar className="h-10 w-10">
-                                        <AvatarImage src={booking.customer.photo} />
+                                        <AvatarImage src={booking.customer.photo ?? undefined} />
                                         <AvatarFallback>{booking.customer.name?.[0]}</AvatarFallback>
                                     </Avatar>
                                     <div>
                                         <div className="font-medium text-sm">{booking.customer.name}</div>
                                         <div className="text-xs text-muted-foreground">{booking.service.name}</div>
+                                        {booking.salon?.name ? (
+                                            <div className="text-[10px] text-muted-foreground">{booking.salon.name}</div>
+                                        ) : null}
                                     </div>
                                 </div>
                                 <Badge variant={
@@ -221,7 +259,7 @@ function BookingsTab({ bookings, loading }: any) {
 
                             <div className="flex items-center justify-between text-xs text-muted-foreground">
                                 <div className="flex items-center gap-3">
-                                    <span>{format(new Date(booking.date), 'HH:mm')}</span>
+                                    <span>{format(booking.startAt, 'HH:mm')}</span>
                                     <span>{format(new Date(booking.date), 'yyyy/MM/dd')}</span>
                                 </div>
                                 {booking.customer.mobile && (
@@ -276,83 +314,74 @@ function CustomersTab({ customers }: any) {
     );
 }
 
-// Schedule Tab
+// Schedule Tab — ساعت کاری و استراحت «پرسنل» در سالن انتخاب‌شده
 export function ScheduleTab({
     salonId,
-    staffId,
-    mode = "salon",
+    salonStaffId,
 }: {
     salonId?: string;
-    staffId?: string;
-    mode?: "salon" | "staff";
+    salonStaffId?: string;
 }) {
-
-
-    // salon queries
-    const salonDays = useWorkingDaysQuery(salonId);
-    const salonBreaks = useBreakTimesQuery(salonId);
-    const salonCreateBreak = useCreateBreakMutation(salonId);
-
-    // staff queries
-    const staffDays = useStaffWorkingDaysQuery(staffId);
-    const staffBreaks = useStaffBreakTimesQuery(staffId);
-    const staffCreateBreak = useCreateStaffBreakMutation(staffId);
-
-
-    const loadingDays = mode === "staff"
-        ? staffDays.isLoading
-        : salonDays.isLoading;
-
-    const loadingBreaks = mode === "staff"
-        ? staffBreaks.isLoading
-        : salonBreaks.isLoading;
-
-    const createBreakMutation = mode === "staff"
-        ? staffCreateBreak
-        : salonCreateBreak;
+    const staffDays = useStaffWorkingDaysQuery(salonId, salonStaffId);
+    const staffBreaks = useStaffBreakTimesQuery(salonId, salonStaffId);
+    const staffCreateBreak = useCreateStaffBreakMutation(salonId, salonStaffId);
 
     const [breakOpen, setBreakOpen] = useState(false);
 
     const [breakForm, setBreakForm] = useState({
-        date: "",
-        startTime: "12:00",
-        endTime: "13:00",
-        reason: "",
+        date: '',
+        startTime: '12:00',
+        endTime: '13:00',
+        reason: '',
     });
 
     async function handleCreateBreak() {
-
+        if (!salonId || !salonStaffId) {
+            toast.error('ابتدا سالن را از بالای صفحه انتخاب کنید');
+            return;
+        }
         if (!breakForm.date) {
-            toast.error("تاریخ را انتخاب کنید");
+            toast.error('تاریخ را انتخاب کنید');
             return;
         }
 
         try {
-
-            await createBreakMutation.mutateAsync({
+            await staffCreateBreak.mutateAsync({
                 date: breakForm.date,
                 startTime: breakForm.startTime,
                 endTime: breakForm.endTime,
             });
-
+            toast.success('استراحت ثبت شد');
             setBreakForm({
-                date: "",
-                startTime: "12:00",
-                endTime: "13:00",
-                reason: "",
+                date: '',
+                startTime: '12:00',
+                endTime: '13:00',
+                reason: '',
             });
-
             setBreakOpen(false);
-
         } catch (err) {
-            console.error(err);
+            toast.error(
+                err instanceof Error ? err.message : 'ثبت استراحت ناموفق بود'
+            );
         }
     }
 
-    if (loadingDays || loadingBreaks) {
+    if (!salonId || !salonStaffId) {
         return (
-            <div className="flex items-center justify-center h-64">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground"
+            >
+                برای ویرایش برنامه کاری، از بالای صفحه یک سالن انتخاب کنید.
+            </motion.div>
+        );
+    }
+
+    if (staffDays.isLoading || staffBreaks.isLoading) {
+        return (
+            <div className="flex h-64 items-center justify-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
             </div>
         );
     }
@@ -363,60 +392,43 @@ export function ScheduleTab({
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
         >
-
             <Tabs defaultValue="weekly" className="w-full">
-
-                <TabsList className="grid w-full grid-cols-2">
-
-                    <TabsTrigger value="weekly" className="gap-2">
-                        <Clock className="w-4 h-4" />
+                <TabsList className="grid h-11 w-full grid-cols-2">
+                    <TabsTrigger value="weekly" className="gap-2 text-xs">
+                        <Clock className="h-4 w-4" />
                         ساعت کاری هفتگی
                     </TabsTrigger>
-
-                    <TabsTrigger value="breaks" className="gap-2">
-                        <Calendar className="w-4 h-4" />
-                        زمان‌های استراحت
+                    <TabsTrigger value="breaks" className="gap-2 text-xs">
+                        <Calendar className="h-4 w-4" />
+                        استراحت‌ها
                     </TabsTrigger>
-
                 </TabsList>
 
                 <TabsContent value="weekly" className="mt-6">
-
-                    {mode === "staff" ? (
-                        <WeeklySchedule staffId={staffId} />
-                    ) : (
-                        <WeeklySchedule salonId={salonId} />
-                    )}
-
+                    <WeeklySchedule
+                        variant="staff"
+                        salonId={salonId}
+                        salonStaffId={salonStaffId}
+                    />
                 </TabsContent>
 
-                <TabsContent value="breaks" className="mt-6">
-
-                    {mode === "staff" ? (
-                        <BreakTimesList
-                            salonId={salonId}
-                            onOpenchange={() => setBreakOpen(true)}
-                        />
-                    ) : (
-                        <BreakTimesList
-                            salonId={salonId}
-                            onOpenchange={() => setBreakOpen(true)}
-                        />
-                    )}
-
+                <TabsContent value="breaks" className="mt-6 space-y-4">
+                    <BreakTimesList
+                        mode="staff"
+                        salonId={salonId}
+                        salonStaffId={salonStaffId}
+                        onOpenChange={() => setBreakOpen(true)}
+                    />
                     <BreakTimeDialog
                         open={breakOpen}
                         onOpenChange={setBreakOpen}
                         form={breakForm}
                         setForm={setBreakForm}
-                        isLoading={createBreakMutation.isPending}
+                        isLoading={staffCreateBreak.isPending}
                         onSubmit={handleCreateBreak}
                     />
-
                 </TabsContent>
-
             </Tabs>
-
         </motion.div>
     );
 }

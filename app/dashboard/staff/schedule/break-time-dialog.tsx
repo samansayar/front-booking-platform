@@ -6,21 +6,21 @@ import { Input } from "@/components/ui/input";
 import TimeButton from "./time-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import moment from "jalali-moment";
-import { useEffect, useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { DatePickerPersian } from "@/components/ui/date-picker-persian";
 
-type BreakForm = {
+export type BreakForm = {
     date: string;
     startTime: string;
     endTime: string;
-    reason?: string;
+    reason: string;
 };
 
 interface BreakTimeDialogProps {
     open: boolean;
     onOpenChange: (v: boolean) => void;
     form: BreakForm;
-    setForm: (fn: (prev: BreakForm) => BreakForm) => void;
+    setForm: Dispatch<SetStateAction<BreakForm>>;
     isLoading?: boolean;
     onSubmit: () => void;
 }

@@ -7,6 +7,7 @@ export type User = {
   name?: string;
   mobile?: string;
   role?: string;
+  photo?: string | null;
 };
 
 type AuthState = {

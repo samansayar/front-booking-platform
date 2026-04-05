@@ -363,7 +363,11 @@ export default function WorkingHoursPage() {
                         {updateMutation.isPending ? "در حال ذخیره..." : "ذخیره تغییرات"}
                     </Button>
 
-                    <BreakTimesList salonId={salonId} onOpenchange={() => setBreakOpen(true)} />
+                    <BreakTimesList
+                        mode="salon"
+                        salonId={salonId}
+                        onOpenChange={() => setBreakOpen(true)}
+                    />
                     <BreakTimeDialog
                         open={breakOpen}
                         onOpenChange={setBreakOpen}

@@ -32,8 +32,8 @@ export const staffKeys = {
   myInvitations: (token: string | null) =>
     ["staff-invitations-me", token] as const,
 
-  myInvitationsById: (token: string | null) =>
-    ["staff-invitations-by-salonid", token] as const,
+  myInvitationsBySalon: (token: string | null, salonId: string) =>
+    ["staff-invitations-by-salon", token, salonId] as const,
 
   myStaffByToken: (token: string | null) =>
     ["my-staff-by-userId", token] as const,
@@ -67,15 +67,15 @@ export function useStaffMyByTokenQuery(isOpen: boolean) {
   })
 }
 
-export function useMyInvitationsBySalonIdQuery(salonId:string) {
-  const token = useAuthStore((s) => s.token)
+export function useMyInvitationsBySalonIdQuery(salonId: string) {
+  const token = useAuthStore((s) => s.token);
 
   return useQuery({
-    queryKey: staffKeys.myInvitationsById(token),
-    queryFn: () => fetchMyInvitationsBySalonId(token!,salonId),
-    enabled: !!token,
+    queryKey: staffKeys.myInvitationsBySalon(token, salonId),
+    queryFn: () => fetchMyInvitationsBySalonId(token!, salonId),
+    enabled: !!token && !!salonId,
     staleTime: 30000,
-  })
+  });
 }
 
 // ─────────────────────────────────────────────
@@ -265,7 +265,7 @@ export function useRemoveStaffMutation() {
 
   return useMutation({
     mutationFn: ({ staffId, salonId }: { staffId: string; salonId: string }) =>
-      removeStaff(token!, staffId),
+      removeStaff(staffId, token!),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: staffKeys.salonStaff(variables.salonId),

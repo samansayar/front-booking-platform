@@ -13,10 +13,10 @@ export async function inviteStaff(token: string, dto: InviteStaffDto) {
     method: "POST",
     token,
     body: JSON.stringify(dto),
-  })
+  });
   const r = await res.json();
-  if (res.status !== 200) throw new Error(r.message)
-  return r.json()
+  if (!res.ok) throw new Error(r.message ?? "INVITE_FAILED");
+  return r;
 }
 
 export async function fetchMyInvitations(token: string): Promise<StaffInvitation[]> {
@@ -25,16 +25,37 @@ export async function fetchMyInvitations(token: string): Promise<StaffInvitation
   return res.json()
 }
 
-export async function fetchMySalons(token: string): Promise<[]> {
-  const res = await fetchApi("/api/v1/staff/my", { token })
-  if (!res.ok) throw new Error("FETCH_MY_INVITATIONS_FAILED")
-  return res.json()
+export type MySalonStaffRow = {
+  id: string;
+  salonId: string;
+  userId: string;
+  role: string;
+  status: string;
+  title?: string | null;
+  permissions: unknown;
+  salon: {
+    id: string;
+    name: string;
+    address?: string | null;
+    phone?: string | null;
+  };
+};
+
+export async function fetchMySalons(token: string): Promise<MySalonStaffRow[]> {
+  const res = await fetchApi("/api/v1/staff/my", { token });
+  if (!res.ok) throw new Error("FETCH_MY_SALONS_FAILED");
+  return res.json();
 }
 
-export async function fetchMyInvitationsBySalonId(token: string,salonId : string): Promise<StaffInvitation[]> {
-  const res = await fetchApi(`/api/v1/staff/salon/${salonId}}/invitations/`, { token })
-  if (!res.ok) throw new Error("FETCH_MY_INVITATIONS_FAILED")
-  return res.json()
+export async function fetchMyInvitationsBySalonId(
+  token: string,
+  salonId: string
+): Promise<StaffInvitation[]> {
+  const res = await fetchApi(`/api/v1/staff/salon/${salonId}/invitations/`, {
+    token,
+  });
+  if (!res.ok) throw new Error("FETCH_MY_INVITATIONS_FAILED");
+  return res.json();
 }
 
 export async function respondInvitation(

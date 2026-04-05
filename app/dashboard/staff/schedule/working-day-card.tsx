@@ -136,7 +136,26 @@ export function WorkingDayCard({
 
                     <Separator />
 
-                    <Button variant="outline" size="sm">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        onClick={() =>
+                            updateDays((prev: WorkingDayDto[]) =>
+                                prev.map((d) =>
+                                    d.weekday === day.weekday
+                                        ? {
+                                            ...d,
+                                            hours: [
+                                                ...(d.hours ?? []),
+                                                { startTime: "09:00", endTime: "18:00" },
+                                            ],
+                                        }
+                                        : d
+                                )
+                            )
+                        }
+                    >
                         <Plus className="w-4 h-4 ml-2" />
                         افزودن بازه
                     </Button>

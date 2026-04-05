@@ -1,81 +1,67 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchApi } from "@/lib/api";
 import { useAuthStore } from "@/lib/store/auth-store";
-
-/* ------------------------------------------------------------------ */
-/* Types (DTO aligned with backend)                                    */
-/* ------------------------------------------------------------------ */
+import type { WorkingDayDto } from "@/lib/queries/working-hours";
 
 export type StaffWorkingHourDto = {
-  startTime: string; // "HH:mm"
+  startTime: string;
   endTime: string;
 };
 
-export type StaffWorkingDayDto = {
-  id?: string;
-  weekday: number; // 0..6
-  isClosed: boolean;
-  hours?: StaffWorkingHourDto[];
-};
-
-export type SetStaffWorkingDaysPayload = {
-  days: StaffWorkingDayDto[];
-};
-
-/* ------------------------------------------------------------------ */
-/* Break time DTO                                                     */
-/* ------------------------------------------------------------------ */
-
 export type StaffBreakTimeDto = {
-  id?: string;
-  date: string; // YYYY-MM-DD
+  id: string;
+  /** Set for one-off breaks */
+  date?: string | null;
+  /** 0..6 recurring weekly */
+  weekday?: number | null;
   startTime: string;
   endTime: string;
 };
 
 export type CreateStaffBreakPayload = {
-  date: string;
+  date?: string;
+  weekday?: number;
   startTime: string;
   endTime: string;
 };
 
-/* ------------------------------------------------------------------ */
-/* Raw API response mappings                                           */
-/* ------------------------------------------------------------------ */
+export const staffWorkingHoursKeys = {
+  days: (salonId: string, salonStaffId: string) =>
+    ["staff-working-days", salonId, salonStaffId] as const,
+  breaks: (salonId: string, salonStaffId: string) =>
+    ["staff-break-times", salonId, salonStaffId] as const,
+};
 
 type StaffWorkingHourRaw = {
   id: string;
-  workingDayId: string;
+  staffWorkingDayId: string;
   startTime: string;
   endTime: string;
 };
 
 type StaffWorkingDayRaw = {
-  id: string;
-  staffId: string;
+  id?: string;
+  salonStaffId?: string;
   weekday: number;
   isClosed: boolean;
-  workingHours: StaffWorkingHourRaw[];
+  workingHours?: StaffWorkingHourRaw[];
 };
 
 type StaffBreakTimeRaw = {
   id: string;
-  staffId: string;
-  date: string;
+  salonStaffId: string;
+  date: string | null;
+  weekday: number | null;
   startTime: string;
   endTime: string;
 };
 
-/* ------------------------------------------------------------------ */
-/* Mapper functions                                                    */
-/* ------------------------------------------------------------------ */
-
-function mapStaffWorkingDays(raw: StaffWorkingDayRaw[]): StaffWorkingDayDto[] {
+function mapStaffWorkingDays(raw: StaffWorkingDayRaw[]): WorkingDayDto[] {
   return raw.map((d) => ({
     id: d.id,
     weekday: d.weekday,
     isClosed: d.isClosed,
-    hours: d.workingHours.map((h) => ({
+    hours: (d.workingHours ?? []).map((h) => ({
       startTime: h.startTime,
       endTime: h.endTime,
     })),
@@ -85,196 +71,239 @@ function mapStaffWorkingDays(raw: StaffWorkingDayRaw[]): StaffWorkingDayDto[] {
 function mapStaffBreakTimes(raw: StaffBreakTimeRaw[]): StaffBreakTimeDto[] {
   return raw.map((b) => ({
     id: b.id,
-    date: b.date,
+    date: b.date ?? undefined,
+    weekday: b.weekday ?? undefined,
     startTime: b.startTime,
     endTime: b.endTime,
   }));
 }
 
-/* ------------------------------------------------------------------ */
-/* FETCH working days                                                 */
-/* ------------------------------------------------------------------ */
+function staffScheduleBase(salonId: string, salonStaffId: string) {
+  return `/api/v1/staff-working-hours/salons/${salonId}/staff/${salonStaffId}`;
+}
 
 async function fetchStaffWorkingDays(
   token: string,
-  staffId: string
-): Promise<StaffWorkingDayDto[]> {
-  const res = await fetchApi(`/api/v1/staff-working-hours/${staffId}/working-days`, {
+  salonId: string,
+  salonStaffId: string
+): Promise<WorkingDayDto[]> {
+  const res = await fetchApi(`${staffScheduleBase(salonId, salonStaffId)}`, {
     token,
   });
 
   if (res.status === 401) throw new Error("UNAUTHORIZED");
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? "FETCH_STAFF_WORKING_DAYS_FAILED");
+    throw new Error(
+      (body as { message?: string }).message ?? "FETCH_STAFF_WORKING_DAYS_FAILED"
+    );
   }
 
   const raw: StaffWorkingDayRaw[] = await res.json();
   return mapStaffWorkingDays(raw);
 }
 
-export function useStaffWorkingDaysQuery(staffId: string | undefined) {
+export function useStaffWorkingDaysQuery(
+  salonId: string | undefined,
+  salonStaffId: string | undefined
+) {
   const token = useAuthStore((s) => s.token);
 
   return useQuery({
-    queryKey: ["staff-working-days", staffId, token ?? ""],
-    queryFn: () => fetchStaffWorkingDays(token!, staffId!),
-    enabled: !!token && !!staffId,
+    queryKey: [
+      ...staffWorkingHoursKeys.days(salonId ?? "", salonStaffId ?? ""),
+      token ?? "",
+    ],
+    queryFn: () =>
+      fetchStaffWorkingDays(token!, salonId!, salonStaffId!),
+    enabled: !!token && !!salonId && !!salonStaffId,
     staleTime: 60_000,
     retry: (_, error) => (error as Error).message !== "UNAUTHORIZED",
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* UPDATE working days (PUT)                                           */
-/* ------------------------------------------------------------------ */
-
 async function updateStaffWorkingDays(
   token: string,
-  staffId: string,
-  payload: SetStaffWorkingDaysPayload
-): Promise<void> {
-  const res = await fetchApi(`/api/v1/staff-working-hours/${staffId}/working-days`, {
+  salonId: string,
+  salonStaffId: string,
+  days: WorkingDayDto[]
+): Promise<WorkingDayDto[]> {
+  const body = {
+    days: days.map((d) => ({
+      weekday: d.weekday,
+      isClosed: d.isClosed,
+      hours: d.isClosed
+        ? undefined
+        : d.hours?.map((h) => ({
+            startTime: h.startTime,
+            endTime: h.endTime,
+          })),
+    })),
+  };
+
+  const res = await fetchApi(`${staffScheduleBase(salonId, salonStaffId)}`, {
     method: "PUT",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(body),
     token,
   });
 
   if (res.status === 401) throw new Error("UNAUTHORIZED");
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? "UPDATE_STAFF_WORKING_DAYS_FAILED");
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(
+      (errBody as { message?: string }).message ??
+        "UPDATE_STAFF_WORKING_DAYS_FAILED"
+    );
   }
+
+  const raw: StaffWorkingDayRaw[] = await res.json();
+  return mapStaffWorkingDays(raw);
 }
 
-export function useUpdateStaffWorkingDaysMutation(staffId: string | undefined) {
+export function useUpdateStaffWorkingDaysMutation(
+  salonId: string | undefined,
+  salonStaffId: string | undefined
+) {
   const token = useAuthStore((s) => s.token);
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (days: StaffWorkingDayDto[]) => {
-      const payload: SetStaffWorkingDaysPayload = {
-        days: days.map((d) => ({
-          weekday: d.weekday,
-          isClosed: d.isClosed,
-          hours: d.isClosed
-            ? undefined
-            : d.hours?.map((h) => ({
-                startTime: h.startTime,
-                endTime: h.endTime,
-              })),
-        })),
-      };
-      return updateStaffWorkingDays(token!, staffId!, payload);
-    },
+    mutationFn: (days: WorkingDayDto[]) =>
+      updateStaffWorkingDays(token!, salonId!, salonStaffId!, days),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["staff-working-days", staffId] });
+      if (salonId && salonStaffId) {
+        queryClient.invalidateQueries({
+          queryKey: staffWorkingHoursKeys.days(salonId, salonStaffId),
+        });
+      }
     },
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* FETCH break times                                                  */
-/* ------------------------------------------------------------------ */
-
 async function fetchStaffBreakTimes(
   token: string,
-  staffId: string
+  salonId: string,
+  salonStaffId: string
 ): Promise<StaffBreakTimeDto[]> {
-  const res = await fetchApi(`/api/v1/staff-working-hours/${staffId}/break-times`, {
-    token,
-  });
+  const res = await fetchApi(
+    `${staffScheduleBase(salonId, salonStaffId)}/break-times`,
+    { token }
+  );
 
   if (res.status === 401) throw new Error("UNAUTHORIZED");
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? "FETCH_STAFF_BREAK_TIMES_FAILED");
+    throw new Error(
+      (body as { message?: string }).message ?? "FETCH_STAFF_BREAK_TIMES_FAILED"
+    );
   }
 
   const raw: StaffBreakTimeRaw[] = await res.json();
   return mapStaffBreakTimes(raw);
 }
 
-export function useStaffBreakTimesQuery(staffId: string | undefined) {
+export function useStaffBreakTimesQuery(
+  salonId: string | undefined,
+  salonStaffId: string | undefined
+) {
   const token = useAuthStore((s) => s.token);
 
   return useQuery({
-    queryKey: ["staff-break-times", staffId, token ?? ""],
-    queryFn: () => fetchStaffBreakTimes(token!, staffId!),
-    enabled: !!token && !!staffId,
+    queryKey: [
+      ...staffWorkingHoursKeys.breaks(salonId ?? "", salonStaffId ?? ""),
+      token ?? "",
+    ],
+    queryFn: () =>
+      fetchStaffBreakTimes(token!, salonId!, salonStaffId!),
+    enabled: !!token && !!salonId && !!salonStaffId,
     staleTime: 60_000,
     retry: (_, error) => (error as Error).message !== "UNAUTHORIZED",
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* CREATE and DELETE break times                                      */
-/* ------------------------------------------------------------------ */
-
 async function createStaffBreakTime(
   token: string,
-  staffId: string,
+  salonId: string,
+  salonStaffId: string,
   payload: CreateStaffBreakPayload
 ): Promise<void> {
-  const res = await fetchApi(`/api/v1/staff-working-hours/${staffId}/break-times`, {
-    method: "POST",
-    body: JSON.stringify(payload),
-    token,
-  });
+  const res = await fetchApi(
+    `${staffScheduleBase(salonId, salonStaffId)}/break-times`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      token,
+    }
+  );
 
   if (res.status === 401) throw new Error("UNAUTHORIZED");
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? "CREATE_STAFF_BREAK_FAILED");
+    throw new Error(
+      (body as { message?: string }).message ?? "CREATE_STAFF_BREAK_FAILED"
+    );
   }
 }
 
 async function deleteStaffBreakTime(
   token: string,
-  staffId: string,
-  breakId: string
+  salonId: string,
+  salonStaffId: string,
+  breakTimeId: string
 ): Promise<void> {
-  const res = await fetchApi(`/api/v1/staff-working-hours/${staffId}/break-times/${breakId}`, {
-    method: "DELETE",
-    token,
-  });
+  const res = await fetchApi(
+    `${staffScheduleBase(salonId, salonStaffId)}/break-times/${breakTimeId}`,
+    {
+      method: "DELETE",
+      token,
+    }
+  );
 
   if (res.status === 401) throw new Error("UNAUTHORIZED");
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.message ?? "DELETE_STAFF_BREAK_FAILED");
+    throw new Error(
+      (body as { message?: string }).message ?? "DELETE_STAFF_BREAK_FAILED"
+    );
   }
 }
 
-/** Mutation for creating staff break time */
-export function useCreateStaffBreakMutation(staffId: string | undefined) {
+export function useCreateStaffBreakMutation(
+  salonId: string | undefined,
+  salonStaffId: string | undefined
+) {
   const token = useAuthStore((s) => s.token);
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: CreateStaffBreakPayload) =>
-      createStaffBreakTime(token!, staffId!, payload),
+      createStaffBreakTime(token!, salonId!, salonStaffId!, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["staff-break-times", staffId] });
+      if (salonId && salonStaffId) {
+        queryClient.invalidateQueries({
+          queryKey: staffWorkingHoursKeys.breaks(salonId, salonStaffId),
+        });
+      }
     },
   });
 }
 
-/** Mutation for deleting staff break time */
-export function useDeleteStaffBreakMutation(staffId: string | undefined) {
+export function useDeleteStaffBreakMutation(
+  salonId: string | undefined,
+  salonStaffId: string | undefined
+) {
   const token = useAuthStore((s) => s.token);
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (breakId: string) =>
-      deleteStaffBreakTime(token!, staffId!, breakId),
+    mutationFn: (breakTimeId: string) =>
+      deleteStaffBreakTime(token!, salonId!, salonStaffId!, breakTimeId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["staff-break-times", staffId] });
+      if (salonId && salonStaffId) {
+        queryClient.invalidateQueries({
+          queryKey: staffWorkingHoursKeys.breaks(salonId, salonStaffId),
+        });
+      }
     },
   });
 }
-export type CreateStaffBreakTimeDto = {
-  date: string;       // YYYY-MM-DD
-  startTime: string;  // HH:mm
-  endTime: string;    // HH:mm
-};
