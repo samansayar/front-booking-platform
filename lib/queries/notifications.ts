@@ -10,10 +10,11 @@ export interface Notification {
   body: string
   isRead: boolean
   createdAt: string
+  type : string
 }
 
-async function fetchNotifications(token: string) {
-  const res = await fetchApi("/api/v1/notifications?page=1&limit=10", { token })
+async function fetchNotifications(token: string,phone : string) {
+  const res = await fetchApi(`/api/v1/notifications?page=1&limit=10&phone=${phone}`, { token })
   if (!res.ok) throw new Error("FETCH_NOTIFICATIONS_FAILED")
   return res.json()
 }
@@ -33,13 +34,13 @@ async function readNotification(token: string, id: string) {
   return res.json()
 }
 
-export function useNotificationsQuery() {
+export function useNotificationsQuery(phone:string,isOpen : boolean) {
   const token = useAuthStore((s) => s.token)
 
   return useQuery({
     queryKey: ["notifications", token],
-    queryFn: () => fetchNotifications(token!),
-    enabled: !!token,
+    queryFn: () => fetchNotifications(token!,phone),
+    enabled: !!token && isOpen,
     staleTime: 20000,
   })
 }

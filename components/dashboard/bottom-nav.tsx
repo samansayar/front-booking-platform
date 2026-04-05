@@ -30,7 +30,8 @@ export function BottomNav({ role }: BottomNavProps) {
         if (role === "SALON_OWNER") {
             return [
                 { href: "/dashboard", label: "خلاصه", icon: LayoutDashboard },
-                { href: "/dashboard/saved-salon", label: "ذخیره ها", icon: Heart },
+                // { href: "/dashboard/saved-salon", label: "ذخیره ها", icon: Heart },
+                { href: "/dashboard/salons", label: "سالن ها", icon: Building2 },
                 { href: "/explore", label: "اکسپلور", icon: Compass, featured: true },
                 { href: "/dashboard/bookings", label: "نوبت‌ها", icon: Calendar },
                 { href: "/dashboard/profile", label: "پروفایل", icon: User },

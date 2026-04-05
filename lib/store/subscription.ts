@@ -5,7 +5,7 @@ import { Subscription } from "../types";
 
 interface SubscriptionFilters {
   search: string;
-  status: "all" | "active" | "inactive" | "expired" | "pending";
+  status: "all" | "ACCEPTED" | "REJECTED" | "expired" | "pending";
   plan: "all" | "basic" | "standard" | "premium";
 }
 

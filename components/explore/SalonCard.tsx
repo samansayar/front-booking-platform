@@ -66,10 +66,10 @@ export default function SalonCard({ salon }: { salon: Salon }) {
                     <h3 className="font-semibold text-xs text-foreground truncate">
                         {salon.name}
                     </h3>
-                    <div className="flex items-center gap-0.5 shrink-0">
+                    <div className="flex items-center justify-center gap-x-0.5 -translate-y-0.5 shrink-0">
                         <Star className="w-3 h-3 fill-foreground text-foreground" />
-                        <span className="text-xs font-medium text-foreground">
-                            {salon.averageRating}
+                        <span className="text-xs mt-1 font-medium text-foreground">
+                            {Number(salon.averageRating).toFixed(1)}
                         </span>
                     </div>
                 </div>
@@ -79,7 +79,7 @@ export default function SalonCard({ salon }: { salon: Salon }) {
                     <span className="text-xs truncate">{salon.address}</span>
                     {salon.distance && (
                         <span className="text-xs font-medium text-foreground shrink-0 mr-auto">
-                            {salon.distance} km
+                            {/* {salon.distance} km */}
                         </span>
                     )}
                 </div>

@@ -11,8 +11,8 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toggle } from "@/components/ui/toggle";
@@ -20,6 +20,7 @@ import { useMySalonsQuery } from "@/lib/queries/salons";
 import { useAuthStore } from "@/lib/store/auth-store";
 import { fetchApi } from "@/lib/api";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 async function updateSalonActive(token: string, id: string, isActive: boolean) {
     const res = await fetchApi(`/api/v1/salons/${id}`, {
@@ -222,6 +223,7 @@ export default function SalonsPage() {
                                         </Toggle>
                                     )}
                                 </CardContent>
+                                <CardFooter className="px-3"><Link className={cn(buttonVariants({ size: "sm", className: "w-full" }))} href={`/dashboard/salons/${salon.id}/staff`}>مدیریت نیرو ها</Link></CardFooter>
                             </Card>
                         ))}
                     </div>

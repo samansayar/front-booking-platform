@@ -47,7 +47,7 @@ export default function DashboardLayout({
     const { data: user, error, isLoading } = useMeQuery();
 
 
-    const { incrementUnread } = useNotificationsStore()
+    const { incrementUnread, addNotification} = useNotificationsStore()
 
     useEffect(() => {
         setUser(isLoading ? {} : user ?? {})
@@ -67,7 +67,7 @@ export default function DashboardLayout({
             playNotificationSound()
 
             // اضافه کردن به لیست
-            // addNotification(data)
+            addNotification(data)
 
             // فقط badge آپدیت میشه
             incrementUnread()

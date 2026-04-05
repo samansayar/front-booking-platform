@@ -19,6 +19,7 @@ export default function CustomerReviewsPage({ }: Props) {
     return (
         <div className="mx-auto w-full space-y-6 p-6">
             <ReviewsHeader
+                title="نظراتی که ارسال کردم."
                 showAddButton={true}
                 onRefresh={() => refetch()}
                 isRefreshing={isRefetching}

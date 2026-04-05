@@ -162,13 +162,18 @@ export type OnboardingAnswers = {
 // types/notification.ts
 export interface Notification {
     id: string
-    userId: string
     title: string
-    message: string
+    body: string
     isRead: boolean
     createdAt: string
-    deletedAt: string | null
-}
+    type: NotificationType
+    // داده اضافه برای انواع مختلف
+    metadata?: {
+      invitationId?: string
+      salonId?: string
+      salonName?: string
+    }
+  }
 
 export interface NotificationsResponse {
     data: Notification[]
@@ -231,4 +236,65 @@ export interface Salon {
     services?: string[];
     sortBy: 'popular' | 'nearest' | 'rating' | 'price';
     isOpenNow?: boolean;
+  }
+
+
+  // src/types/staff.types.ts
+
+export enum InvitationStatus {
+    PENDING = 'PENDING',
+    ACCEPTED = 'ACCEPTED',
+    REJECTED = 'REJECTED',
+  }
+
+  export enum StaffPermission {
+    MANAGE_APPOINTMENTS = 'MANAGE_APPOINTMENTS',
+    MANAGE_SERVICES = 'MANAGE_SERVICES',
+    MANAGE_STAFF = 'MANAGE_STAFF',
+    VIEW_REPORTS = 'VIEW_REPORTS',
+    MANAGE_CUSTOMERS = 'MANAGE_CUSTOMERS',
+  }
+
+  export interface InviteStaffDto {
+    mobile: string
+    title: string
+    salonId: string
+    permissions?: StaffPermission[]
+  }
+
+  export interface RespondInvitationDto {
+    status: InvitationStatus.ACCEPTED | InvitationStatus.REJECTED
+  }
+
+  export interface UpdatePermissionsDto {
+    permissions: StaffPermission[]
+  }
+
+  export interface StaffInvitation {
+    id: string
+    salonId: string
+    salonName: string
+    salonImage?: string
+    invitedBy: string
+    status: InvitationStatus
+    createdAt: string
+    updatedAt: string
+  }
+
+  export interface StaffMember {
+    id: string
+    userId: string
+    salonId: string
+    fullName: string
+    mobile: string
+    avatar?: string
+    permissions: StaffPermission[]
+    joinedAt: string
+  }
+
+  export enum NotificationType {
+    GENERAL = 'GENERAL',
+    STAFF_INVITATION = 'STAFF_INVITATION',
+    APPOINTMENT = 'APPOINTMENT',
+    SYSTEM = 'SYSTEM',
   }

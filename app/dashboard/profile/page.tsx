@@ -8,63 +8,64 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+} from "@/components/ui/card";
+
 import { useMeQuery } from "@/lib/queries/me";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ProfileSkeleton } from "@/components/profile/profile-skeleton";
+import { ProfileAvatarUploader } from "@/components/profile/profile-avatar-uploader";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { useState } from "react";
 
 export default function ProfilePage() {
     const { data: user, isLoading } = useMeQuery();
+    const [uploading, setUploading] = useState(false)
 
     return (
         <div className="p-6">
             <Breadcrumb className="mb-6">
                 <BreadcrumbList>
                     <BreadcrumbItem>
-                        <BreadcrumbLink href="/dashboard">داشبورد</BreadcrumbLink>
+                        <BreadcrumbLink href="/dashboard">
+                            داشبورد
+                        </BreadcrumbLink>
                     </BreadcrumbItem>
+
                     <BreadcrumbSeparator />
+
                     <BreadcrumbItem>
-                        <BreadcrumbPage>پروفایل من</BreadcrumbPage>
+                        <BreadcrumbPage>
+                            پروفایل من
+                        </BreadcrumbPage>
                     </BreadcrumbItem>
                 </BreadcrumbList>
             </Breadcrumb>
-            <Card>
+
+            <Card className="max-w-xl">
                 <CardHeader>
                     <CardTitle>پروفایل من</CardTitle>
                     <CardDescription>
-                        اطلاعات شما
+                        مدیریت اطلاعات حساب کاربری
                     </CardDescription>
                 </CardHeader>
+
                 <CardContent>
                     {isLoading ? (
-                        <div className="flex items-center gap-4">
-                            <Skeleton className="h-16 w-16 rounded-full" />
-                            <div className="space-y-2">
-                                <Skeleton className="h-5 w-32" />
-                                <Skeleton className="h-4 w-40" />
-                            </div>
-                        </div>
+                        <ProfileSkeleton />
                     ) : (
-                        <div className="flex items-center gap-4">
-                            <Avatar className="h-16 w-16">
-                                <AvatarImage src="" alt="" />
-                                <AvatarFallback className="text-lg">
-                                    {user?.name?.slice(0, 2) ?? user?.mobile?.slice(-2) ?? "؟"}
-                                </AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="font-medium text-zinc-900 dark:text-zinc-50">
-                                    {user?.name ?? "بدون نام"}
-                                </p>
-                                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                                    {user?.mobile ?? "نامشخص"}
-                                </p>
-                                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                                    نقش: {user?.role ?? "کاربر"}
-                                </p>
-                            </div>
-                        </div>
+                        <>
+                            <ProfileAvatarUploader
+                                user={user}
+                                onUploading={setUploading}
+                            />
+                            <ProfileForm user={user} disabled={uploading} />
+                        </>
                     )}
                 </CardContent>
             </Card>

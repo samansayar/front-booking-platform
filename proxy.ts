@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
     });
 
     const res = await result.json();
-    console.log({ res });
+
 
     if (res.length === 0) {
       return NextResponse.redirect(new URL("/onboarding", request.url));

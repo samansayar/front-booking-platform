@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+
 @custom-variant dark (&:is(.dark *));
 
 /* IRANSansX from public/fonts – ensure woff2 files exist in public/fonts/Webfonts/fonts/woff2/ */
@@ -238,4 +239,13 @@ body {
     border-radius: 50%;
     border: 3px solid white;
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }

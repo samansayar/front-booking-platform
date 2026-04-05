@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { useState } from "react";
+import Link from "next/link";
 
 interface ReviewCardProps {
     review: any;
@@ -53,7 +54,14 @@ export function ReviewCard({ review }: ReviewCardProps) {
                             <p className="truncate text-sm font-semibold text-foreground">
                                 {review.user?.mobile ?? "کاربر ناشناس"}
                             </p>
-                            <p className="text-xs text-muted-foreground">{timeAgo}</p>
+                            <div className="flex flex-col justify-start items-end">
+                                <p className="text-xs text-muted-foreground">{timeAgo}</p>
+                                {review.salon && review.salon.username && (
+                                    <div>
+                                        <Link className="text-muted-foreground hover:text-blue-500 underline text-xs py-2" href={`/${review.salon?.username}`}>{review.salon?.name}</Link>
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         <StarRating rating={review.rate} />
