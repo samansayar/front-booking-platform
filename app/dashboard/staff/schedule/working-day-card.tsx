@@ -7,6 +7,7 @@ import { Trash, Plus } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { WorkingDayDto } from "@/lib/queries/working-hours";
 import TimeButton from "./time-button";
+import { addOneHour } from "@/lib/utils";
 
 
 const WEEK_DAYS = [
@@ -27,8 +28,8 @@ export function WorkingDayCard({
     setLocalDays: any
 }) {
 
-    const updateDays = (updater: any) => {
-        setLocalDays((prev: WorkingDayDto[]) => updater(prev));
+    const updateDays = (updater: (prev: WorkingDayDto[]) => WorkingDayDto[]) => {
+        setLocalDays((prev) => updater(prev));
     };
 
     return (
@@ -141,18 +142,28 @@ export function WorkingDayCard({
                         size="sm"
                         type="button"
                         onClick={() =>
-                            updateDays((prev: WorkingDayDto[]) =>
-                                prev.map((d) =>
-                                    d.weekday === day.weekday
-                                        ? {
-                                            ...d,
-                                            hours: [
-                                                ...(d.hours ?? []),
-                                                { startTime: "09:00", endTime: "18:00" },
-                                            ],
-                                        }
-                                        : d
-                                )
+                            updateDays((prev) =>
+                                prev.map((d) => {
+                                    if (d.weekday !== day.weekday) return d;
+
+                                    const hours = d.hours ?? [];
+                                    const lastHour = hours.at(-1);
+
+                                    const newStart = lastHour ? lastHour.endTime : "09:00";
+                                    const newEnd = addOneHour(newStart);
+
+                                    // جلوگیری از duplicate
+                                    const exists = hours.some((h) => h.startTime === newStart);
+                                    if (exists) return d;
+
+                                    return {
+                                        ...d,
+                                        hours: [
+                                            ...hours,
+                                            { startTime: newStart, endTime: newEnd },
+                                        ],
+                                    };
+                                })
                             )
                         }
                     >

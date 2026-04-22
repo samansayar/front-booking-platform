@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     typescript: {
         ignoreBuildErrors: true
     },
+    allowedDevOrigins: ["10.135.97.165"],
     //   webpack: (config, { isServer }) => {
     //     if (!isServer) {
     //       config.output.globalObject = 'self';

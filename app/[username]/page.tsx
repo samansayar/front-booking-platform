@@ -32,7 +32,6 @@ import type { Salon, SalonReview, SalonService } from "@/lib/queries/salons";
 import { BookingSheet } from "@/components/booking/booking-sheet";
 import { ReviewForm } from "@/components/booking/review-form";
 import { useBookingStore } from "@/lib/store/booking-store";
-import Image from "next/image";
 import { ReviewCard } from "@/components/reviews/review-card";
 import { useAuthStore } from "@/lib/store/auth-store";
 
@@ -54,22 +53,6 @@ function StatItem({
                 {Icon && <Icon className="size-3" />}
                 {label}
             </span>
-        </div>
-    );
-}
-
-function StarRating({ value }: { value: number }) {
-    return (
-        <div className="flex gap-0.5" aria-label={`امتیاز ${value} از ۵`}>
-            {[1, 2, 3, 4, 5].map((i) => (
-                <Star
-                    key={i}
-                    className={`size-4 ${value >= i
-                        ? "fill-amber-400 text-amber-400"
-                        : "fill-transparent text-muted-foreground/40"
-                        }`}
-                />
-            ))}
         </div>
     );
 }
